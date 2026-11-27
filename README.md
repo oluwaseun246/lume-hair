@@ -1,55 +1,40 @@
-# sv
+# Lume Hair
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Premium natural hair care, made simple.
 
-## Creating a project
+🔗 **Live site:** https://lume-hair-beauty.netlify.app
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Tech stack
+
+- [SvelteKit](https://svelte.dev/docs/kit)
+- TypeScript
+- [Bun](https://bun.sh)
+- Deployed on [Netlify](https://netlify.com)
+
+## Getting started
+
+Install dependencies:
 
 ```sh
-# create a new project
-npx sv create my-app
+bun install
 ```
 
-To recreate this project with the same configuration:
+Start the development server:
 
 ```sh
-# recreate this project
-bun x sv@1.7.1 create --template minimal --types ts --install bun .
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+bun run dev --open
 ```
 
 ## Building
 
-To create a production version of your app:
+Create a production build:
 
 ```sh
-npm run build
+bun run build
 ```
 
-You can preview the production build with `npm run preview`.
-# lume-hair
+Preview the production build:
+
+```sh
+bun run preview
+```

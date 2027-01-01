@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { site } from '#lib/site.ts';
-	import { shippingMethods, FREE_SHIPPING_THRESHOLD } from '#lib/pricing.ts';
+	import { shippingMethods, freeShippingOver } from '#lib/pricing.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -19,8 +19,8 @@
 	// Same rates checkout charges (src/lib/pricing.ts), so this table can't drift.
 	const shipping = Object.values(shippingMethods).map((m) => {
 		const base = m.price(0);
-		const freeOver = m.price(FREE_SHIPPING_THRESHOLD) === 0 && base > 0;
-		return { method: m.label, time: m.time, cost: `$${base}${freeOver ? ` · Free over $${FREE_SHIPPING_THRESHOLD}` : ''}` };
+		const freeOver = m.price(freeShippingOver()) === 0 && base > 0;
+		return { method: m.label, time: m.time, cost: `$${base}${freeOver ? ` · Free over $${freeShippingOver()}` : ''}` };
 	});
 
 	const returnSteps = [

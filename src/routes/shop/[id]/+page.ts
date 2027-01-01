@@ -20,6 +20,7 @@ export const load: PageLoad = async ({ params, parent }) => {
 		texture: textures.find((t) => t.id === product.texture) ?? null,
 		careType: careTypes.find((t) => t.id === product.careType) ?? null,
 		collection: collections.find((c) => c.id === product.texture) ?? null,
-		related: related.slice(0, 4)
+		related: related.slice(0, 4),
+		og: { title: product.name, description: product.description, image: product.image, type: 'product' }
 	};
 };

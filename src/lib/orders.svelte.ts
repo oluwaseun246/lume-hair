@@ -7,7 +7,7 @@
 import type { CartLine } from './cart.svelte.ts';
 import { shippingMethods, type ShippingMethodId } from './pricing.ts';
 
-export { shippingMethods, promoCodes, type ShippingMethodId } from './pricing.ts';
+export { shippingMethods, type ShippingMethodId } from './pricing.ts';
 
 export type Address = {
 	firstName: string;

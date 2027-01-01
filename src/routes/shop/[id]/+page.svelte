@@ -7,7 +7,7 @@
 	import { cart } from '#lib/cart.svelte.ts';
 	import { ui } from '#lib/ui.svelte.ts';
 	import { defaultSpecs, categoryIntros } from '#lib/data/catalog.ts';
-	import { groupsFor, FREE_SHIPPING_THRESHOLD } from '#lib/pricing.ts';
+	import { groupsFor, freeShippingOver } from '#lib/pricing.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -169,7 +169,7 @@
 			<p class="sr-only" aria-live="polite">{added ? `${p.name} added to cart` : ''}</p>
 
 			<ul class="perks">
-				<li>Free shipping on orders over ${FREE_SHIPPING_THRESHOLD}</li>
+				<li>Free shipping on orders over ${freeShippingOver()}</li>
 				<li>{site.policies.returnDays}-day returns on unworn pieces</li>
 				{#if p.category === 'hair-care'}
 					<li>Sulfate-free, safe for coloured hair</li>
@@ -206,7 +206,7 @@
 					<summary>Shipping & Returns</summary>
 					<p>
 						Orders ship within {site.policies.dispatchDays} business days with tracked delivery. Free standard shipping on
-						orders over ${FREE_SHIPPING_THRESHOLD}. Unworn pieces with the lace uncut can be returned within {site.policies.returnDays} days for
+						orders over ${freeShippingOver()}. Unworn pieces with the lace uncut can be returned within {site.policies.returnDays} days for
 						a full refund.
 					</p>
 				</details>

@@ -11,20 +11,10 @@
 	import premiumWigBg from '#lib/assets/premium_wig_bg.webp';
 	import gluelessImg from '#lib/assets/glueless_mg.webp';
 
-	// Placeholder copy: replace with the brand's own story and process.
-	const values = [
-		{ title: 'Ethically Sourced', text: 'Every bundle is traceable to a single donor and fairly paid for. No synthetic blends, ever.' },
-		{ title: 'Crafted by Hand', text: 'Lace is hand-ventilated and every hairline pre-plucked by our stylists for a natural part.' },
-		{ title: 'Made for Every Texture', text: 'From bone straight to 4B coils, we match real hair patterns, not trends.' },
-		{ title: 'Care That Lasts', text: 'Pieces built to be worn, washed and restyled for a year or more with the right care.' }
-	];
-
-	const steps = [
-		{ title: 'Sourcing', text: 'Raw hair is selected for cuticle alignment, strength and natural shine.' },
-		{ title: 'Crafting', text: 'Hair is wefted or ventilated onto HD lace and shaped into its final texture.' },
-		{ title: 'Quality check', text: 'Each unit is washed, styled and inspected strand by strand before it ships.' },
-		{ title: 'To your door', text: 'Packed with care instructions and delivered discreetly, ready to wear.' }
-	];
+	// Text edited in /admin → Pages.
+	const about = site.content.about;
+	const values = about.values.filter((v) => v.title);
+	const steps = about.steps.filter((s) => s.title);
 </script>
 
 <svelte:head>
@@ -40,7 +30,7 @@
 <main>
 	<PageHero
 		title="About {site.shortName}"
-		description="Luxury human hair, crafted with care for every texture, every occasion and every version of you."
+		description={about.heroText}
 		image={naturalBeautyBg}
 		position="center 12%"
 		crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
@@ -52,11 +42,11 @@
 	<!-- Values -->
 	<section class="values" aria-labelledby="values-title">
 		<div class="values-head">
-			<p class="eyebrow">What We Stand For</p>
-			<h2 id="values-title">Beauty Without Compromise</h2>
+			<p class="eyebrow">{about.valuesEyebrow}</p>
+			<h2 id="values-title">{about.valuesTitle}</h2>
 		</div>
 		<ol class="values-grid">
-			{#each values as v, i (v.title)}
+			{#each values as v, i (i)}
 				<li>
 					<span class="num">{String(i + 1).padStart(2, '0')}</span>
 					<h3>{v.title}</h3>
@@ -69,19 +59,19 @@
 	<!-- Process -->
 	<section class="process" aria-labelledby="process-title">
 		<div class="process-media">
-			<img src={gluelessImg} alt="A finished Lumé body wave wig" loading="lazy" decoding="async" />
+			<img src={about.processImage || gluelessImg} alt="" loading="lazy" decoding="async" />
 		</div>
 		<div class="process-copy">
 			<SectionHeading
 				id="process-title"
 				align="left"
 				size="lg"
-				eyebrow="How It's Made"
-				title="From Strand to Crown"
-				description="Every Lumé piece passes through the hands of our stylists before it reaches yours."
+				eyebrow={about.processEyebrow}
+				title={about.processTitle}
+				description={about.processText}
 			/>
 			<ol class="steps">
-				{#each steps as s, i (s.title)}
+				{#each steps as s, i (i)}
 					<li>
 						<span class="step-num" aria-hidden="true">{i + 1}</span>
 						<div>

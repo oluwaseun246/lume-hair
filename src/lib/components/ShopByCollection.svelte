@@ -1,10 +1,12 @@
 <script lang="ts">
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
-	import { site } from '#lib/site.ts';
+	import { site, siteDefaults } from '#lib/site.ts';
 
 	/** The 4 "Shop by Texture" tiles, edited in /admin → Homepage. */
-	const collections: Product[] = site.home.textures.tiles.map((t) => ({ name: t.name, image: t.image, href: t.link || '/collections' }));
+	const collections: Product[] = site.home.textures.tiles
+		.filter((t) => t.name)
+		.map((t, i) => ({ name: t.name, image: t.image || siteDefaults.home.textures.tiles[i]?.image || '/samples/placeholder.svg', href: t.link || '/collections' }));
 </script>
 
 <ProductGridSection

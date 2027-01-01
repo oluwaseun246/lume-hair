@@ -30,40 +30,19 @@
 
 	type Item = Quote | Video;
 
+	// Text and photos edited in /admin → Pages. Empty photos use the built-in ones.
+	const t = site.content.testimonials;
+	const avatars = [sarahAvatar, danielleAvatar, michelleAvatar];
+	const cardPhotos = [naomiImg, jessicaImg, oliviaImg];
+	const q = (i: number): Item => ({ kind: 'quote', quote: t.quotes[i]?.quote ?? '', name: t.quotes[i]?.name ?? '', city: t.quotes[i]?.city ?? '', avatar: t.quotes[i]?.photo || avatars[i], dark: i === 1 });
+	const v = (i: number, ratio: string): Item => ({ kind: 'video', name: t.photos[i]?.name ?? '', city: t.photos[i]?.city ?? '', image: t.photos[i]?.photo || cardPhotos[i], ratio });
+
 	// Three columns, top to bottom, as laid out in the design.
 	const columns: Item[][] = [
-		[
-			{
-				kind: 'quote',
-				quote: "I've never received so many compliments on my hair. It looks incredibly natural, soft, and feels just like my own.",
-				name: 'Sarah M.',
-				city: 'London',
-				avatar: sarahAvatar
-			},
-			{ kind: 'video', name: 'Naomi K.', city: 'Toronto', image: naomiImg, ratio: '462 / 513' }
-		],
-		[
-			{ kind: 'video', name: 'Jessica A.', city: 'Atlanta', image: jessicaImg, ratio: '462 / 513' },
-			{
-				kind: 'quote',
-				quote: "I've purchased three wigs from Lumé Hair, and each one has been flawless. The texture, lace, and quality are exceptional.",
-				name: 'Danielle R.',
-				city: 'New York',
-				avatar: danielleAvatar,
-				dark: true
-			}
-		],
-		[
-			{
-				kind: 'quote',
-				quote: 'The quality exceeded my expectations. The hair is silky, full, and holds its style beautifully all day.',
-				name: 'Michelle T.',
-				city: 'Houston',
-				avatar: michelleAvatar
-			},
-			{ kind: 'video', name: 'Olivia B.', city: 'Chicago', image: oliviaImg, ratio: '462 / 497' }
-		]
-	];
+		[q(0), v(0, '462 / 513')],
+		[v(1, '462 / 513'), q(1)],
+		[q(2), v(2, '462 / 497')]
+	].map((col) => col.filter((item) => item.name));
 
 	let playing = $state<string | null>(null);
 </script>
@@ -72,15 +51,15 @@
 	<SectionHeading
 		id="testimonials-title"
 		eyebrow="Testimonials"
-		title="What Our Customers Are Saying"
-		description="See why thousands of women trust {site.name} for premium wigs, natural beauty, and lasting confidence."
+		title={t.title}
+		description={t.description}
 		descriptionWidth="540px"
 	/>
 
 	<div class="grid">
 		{#each columns as column, i (i)}
 			<div class="col">
-				{#each column as item (item.name)}
+				{#each column as item, j (j)}
 					{#if item.kind === 'quote'}
 						<figure class="card quote" class:dark={item.dark}>
 							<blockquote>“{item.quote}”</blockquote>

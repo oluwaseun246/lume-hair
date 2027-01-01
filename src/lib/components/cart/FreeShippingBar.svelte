@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { cart, FREE_SHIPPING_THRESHOLD } from '#lib/cart.svelte.ts';
+	import { cart, freeShippingOver } from '#lib/cart.svelte.ts';
 	import { money } from './format.ts';
 
-	const remaining = $derived(Math.max(0, FREE_SHIPPING_THRESHOLD - cart.subtotal));
-	const progress = $derived(Math.min(100, (cart.subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+	const remaining = $derived(Math.max(0, freeShippingOver() - cart.subtotal));
+	const progress = $derived(Math.min(100, (cart.subtotal / (freeShippingOver() || 1)) * 100));
 </script>
 
 <div class="ship-bar">

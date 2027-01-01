@@ -4,7 +4,10 @@ declare global {
 	namespace App {
 		// interface Error {}
 		// interface Locals {}
-		// interface PageData {}
+		interface PageData {
+			/** Link-preview overrides for this page (see src/routes/+layout.svelte). */
+			og?: { title?: string; description?: string; image?: string; type?: string };
+		}
 		// interface PageState {}
 		// interface Platform {}
 	}

@@ -16,9 +16,9 @@ export type CartLine = {
 
 const STORAGE_KEY = 'lume-cart';
 
-import { FREE_SHIPPING_THRESHOLD, shippingMethods } from './pricing.ts';
+import { freeShippingOver, shippingMethods } from './pricing.ts';
 
-export { FREE_SHIPPING_THRESHOLD };
+export { freeShippingOver };
 export const MAX_QTY = 10;
 
 class Cart {

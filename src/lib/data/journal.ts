@@ -1,26 +1,49 @@
 /**
- * Journal articles. Placeholder editorial content until a CMS is connected.
+ * Journal articles. The store edits them in /admin → Journal (saved with the store settings);
+ * these samples are used until then. Article text is plain: a blank line starts a new paragraph,
+ * and a line starting with "## " is a heading.
  */
-import curlyImg from '#lib/assets/curly_img.webp';
-import shampooImg from '#lib/assets/shampoo_img.webp';
-import laceImg from '#lib/assets/lace_mg.webp';
-import edgeImg from '#lib/assets/edge_img.webp';
 
-export type Article = {
+/** An article as stored and edited. */
+export type JournalPost = {
 	slug: string;
 	title: string;
 	excerpt: string;
-	category: 'Guides' | 'Care' | 'Styling';
-	/** ISO date */
+	category: string;
+	/** ISO date, e.g. 2026-12-10 */
+	date: string;
+	image: string;
+	body: string;
+	/** Product ids shown under the article. */
+	shop: string[];
+	/** Unticked: saved as a draft, not shown on the site. */
+	published: boolean;
+};
+
+/** An article ready to show. */
+export type Article = JournalPost & {
+	readMinutes: number;
+	sections: { heading?: string; paragraphs: string[] }[];
+};
+
+type SampleSource = {
+	slug: string;
+	title: string;
+	excerpt: string;
+	category: string;
 	date: string;
 	readMinutes: number;
 	image: string;
-	sections: { heading?: string; paragraphs: string[] }[];
-	/** Catalogue ids to feature under the article. */
 	shop?: string[];
+	sections: { heading?: string; paragraphs: string[] }[];
 };
 
-export const articles: Article[] = [
+const curlyImg = '/samples/curly_img.webp';
+const shampooImg = '/samples/shampoo_img.webp';
+const laceImg = '/samples/lace_mg.webp';
+const edgeImg = '/samples/edge_img.webp';
+
+const samples: SampleSource[] = [
 	{
 		slug: 'choosing-your-texture',
 		title: 'How to Choose the Right Wig Texture for You',
@@ -155,6 +178,36 @@ export const articles: Article[] = [
 		]
 	}
 ];
+
+/** The sample articles, in the editable format. */
+export const samplePosts: JournalPost[] = samples.map((a) => ({
+	slug: a.slug,
+	title: a.title,
+	excerpt: a.excerpt,
+	category: a.category,
+	date: a.date,
+	image: a.image,
+	shop: a.shop ?? [],
+	published: true,
+	body: a.sections.map((sec) => [sec.heading ? `## ${sec.heading}` : '', ...sec.paragraphs].filter(Boolean).join('\n\n')).join('\n\n')
+}));
+
+/** Splits article text into sections: "## " lines are headings, blank lines separate paragraphs. */
+export function toArticle(p: JournalPost): Article {
+	const sections: Article['sections'] = [{ paragraphs: [] }];
+	for (const block of p.body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)) {
+		if (block.startsWith('## ')) {
+			const [head, ...rest] = block.split('\n');
+			sections.push({ heading: head.slice(3).trim(), paragraphs: rest.join(' ').trim() ? [rest.join(' ').trim()] : [] });
+		} else sections[sections.length - 1].paragraphs.push(block.replace(/\s*\n\s*/g, ' '));
+	}
+	const words = p.body.split(/\s+/).filter(Boolean).length;
+	return { ...p, sections: sections.filter((s) => s.heading || s.paragraphs.length), readMinutes: Math.max(1, Math.round(words / 200)) };
+}
+
+/** Published articles, newest first. */
+export const publishedArticles = (posts: JournalPost[]) =>
+	posts.filter((p) => p.published && p.slug && p.title).map(toArticle).toSorted((a, b) => b.date.localeCompare(a.date));
 
 export const formatDate = (iso: string) =>
 	new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });

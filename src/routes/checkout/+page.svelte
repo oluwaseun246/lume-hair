@@ -22,7 +22,7 @@
 	} from '#lib/orders.svelte.ts';
 	import { money } from '#lib/components/cart/format.ts';
 	import { submitForm } from '#lib/forms.ts';
-	import { methodsFor, discountFor, promoCodes, DOMESTIC_COUNTRY } from '#lib/pricing.ts';
+	import { methodsFor, discountFor, promoPercent, domesticCountry } from '#lib/pricing.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -62,7 +62,7 @@
 		}
 	});
 
-	const domestic = $derived(address.country === DOMESTIC_COUNTRY);
+	const domestic = $derived(address.country === domesticCountry());
 	const methods = $derived<ShippingMethodId[]>(methodsFor(address.country));
 	// Keep the chosen method valid when the country changes.
 	$effect.pre(() => {
@@ -78,7 +78,7 @@
 	function applyPromo() {
 		const code = promoInput.trim().toUpperCase();
 		if (!code) return;
-		if (promoCodes[code]) {
+		if (promoPercent(code)) {
 			promo = code;
 			promoError = '';
 			promoInput = '';

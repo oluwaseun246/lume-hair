@@ -5,12 +5,14 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
 	import ArticleCard from '#lib/components/ArticleCard.svelte';
-	import { articles, formatDate } from '#lib/data/journal.ts';
+	import { publishedArticles, formatDate } from '#lib/data/journal.ts';
 
-	const filters = ['All', 'Guides', 'Care', 'Styling'] as const;
+	const articles = publishedArticles(site.content.journal);
+	/** Topics = the categories the articles use. */
+	const filters = ['All', ...new Set(articles.map((a) => a.category).filter(Boolean))];
 	const active = $derived(filters.find((f) => f === page.url.searchParams.get('topic')) ?? 'All');
 
-	const sorted = articles.toSorted((a, b) => b.date.localeCompare(a.date));
+	const sorted = articles;
 	const visible = $derived(active === 'All' ? sorted : sorted.filter((a) => a.category === active));
 	const featured = $derived(active === 'All' ? visible[0] : null);
 	const rest = $derived(featured ? visible.slice(1) : visible);

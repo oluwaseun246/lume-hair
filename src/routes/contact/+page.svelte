@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { site } from '#lib/site.ts';
+	import { site, fillIn } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -17,13 +17,8 @@
 
 	const topics = ['Order & shipping', 'Product advice', 'Returns & exchanges', 'Wholesale & partnerships', 'Something else'];
 
-	const faqs = [
-		{ q: 'How long does delivery take?', a: 'Orders ship within 1–2 business days. Standard delivery takes 3–5 business days, and you will receive a tracking link as soon as your order leaves our studio.' },
-		{ q: 'Can I return a wig?', a: `Yes. Unworn pieces with the lace uncut and the original packaging can be returned within ${site.policies.returnDays} days for a full refund.` },
-		{ q: 'Which texture is right for me?', a: 'Our Collections page has a texture guide comparing volume, upkeep and heat styling. You can also message us a photo of your natural hair for a personal match.' },
-		{ q: 'Can I dye or heat-style my wig?', a: 'All of our hair is 100% human hair and can be coloured and heat-styled. Always use a heat protectant and keep tools under 180°C / 350°F.' },
-		{ q: 'How long will my wig last?', a: `With proper care, most ${site.shortName} pieces last 12 months or more. Each order includes a care guide for its texture.` }
-	];
+	/** Edited in /admin → Pages. */
+	const faqs = site.content.faq.filter((f) => f.q.trim()).map((f) => ({ q: fillIn(f.q), a: fillIn(f.a) }));
 
 	// ---------- Form ----------
 
@@ -235,7 +230,7 @@
 			description="Quick answers to the questions we hear most."
 		/>
 		<div class="faq-list">
-			{#each faqs as f, i (f.q)}
+			{#each faqs as f, i (i)}
 				<details open={i === 0}>
 					<summary>{f.q}</summary>
 					<p>{f.a}</p>

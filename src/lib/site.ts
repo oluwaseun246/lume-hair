@@ -4,12 +4,14 @@
  * Rebranding the site for a new business starts here.
  *
  * Also edit when rebranding:
- * - Prices, shipping rates, free-shipping threshold, discount codes → src/lib/pricing.ts
- * - Products → src/lib/data/catalog.ts · Journal articles → src/lib/data/journal.ts
+ * - Product option prices → src/lib/pricing.ts (or per product in /admin)
+ * - Products, journal, pages, shipping and discount codes → /admin (samples in src/lib/data/)
  * - Logo, favicon and photos → src/lib/assets/
  * - Colours and fonts → src/app.css (the variables at the top)
  * - Homepage text and photos → `home` below (or /admin → Homepage) · About page → src/routes/about/
  */
+import { samplePosts, type JournalPost } from './data/journal.ts';
+
 const defaults = {
 	/** Full store name: page titles, footer, emails, Stripe order descriptions. */
 	name: 'Lumé Hair',
@@ -107,6 +109,73 @@ const defaults = {
 			/** Product ids chosen in /admin → Homepage (up to 4). Empty: the first 4 hair care products. */
 			products: [] as string[]
 		}
+	},
+
+	/** A strip at the top of every page. On for the demo; switch off in /admin → Settings when the store is real. */
+	demo: {
+		enabled: true,
+		text: 'Demo store: nothing here is for sale. Try checkout with test card 4242 4242 4242 4242, any future date and any CVC.'
+	},
+
+	/** Shipping prices and discount codes. Checkout charges exactly these (edited in /admin → Settings). */
+	shop: {
+		/** Home country: gets Standard and Express; everywhere else gets International. */
+		domesticCountry: 'United States',
+		freeShippingOver: 150,
+		standard: 12,
+		express: 25,
+		international: 30,
+		promoCodes: [{ code: 'WELCOME10', percent: 10 }] as { code: string; percent: number }[]
+	},
+
+	/** Page text edited in /admin → Pages and /admin → Journal. */
+	content: {
+		about: {
+			heroText: 'Luxury human hair, crafted with care for every texture, every occasion and every version of you.',
+			valuesEyebrow: 'What We Stand For',
+			valuesTitle: 'Beauty Without Compromise',
+			values: [
+				{ title: 'Ethically Sourced', text: 'Every bundle is traceable to a single donor and fairly paid for. No synthetic blends, ever.' },
+				{ title: 'Crafted by Hand', text: 'Lace is hand-ventilated and every hairline pre-plucked by our stylists for a natural part.' },
+				{ title: 'Made for Every Texture', text: 'From bone straight to 4B coils, we match real hair patterns, not trends.' },
+				{ title: 'Care That Lasts', text: 'Pieces built to be worn, washed and restyled for a year or more with the right care.' }
+			],
+			processEyebrow: "How It's Made",
+			processTitle: 'From Strand to Crown',
+			processText: 'Every piece passes through the hands of our stylists before it reaches yours.',
+			processImage: '',
+			steps: [
+				{ title: 'Sourcing', text: 'Raw hair is selected for cuticle alignment, strength and natural shine.' },
+				{ title: 'Crafting', text: 'Hair is wefted or ventilated onto HD lace and shaped into its final texture.' },
+				{ title: 'Quality check', text: 'Each unit is washed, styled and inspected strand by strand before it ships.' },
+				{ title: 'To your door', text: 'Packed with care instructions and delivered discreetly, ready to wear.' }
+			]
+		},
+		testimonials: {
+			title: 'What Our Customers Are Saying',
+			description: 'See why thousands of women trust us for premium wigs, natural beauty, and lasting confidence.',
+			/** 3 written reviews. An empty photo uses the built-in one. */
+			quotes: [
+				{ quote: "I've never received so many compliments on my hair. It looks incredibly natural, soft, and feels just like my own.", name: 'Sarah M.', city: 'London', photo: '' },
+				{ quote: "I've purchased three wigs from Lumé Hair, and each one has been flawless. The texture, lace, and quality are exceptional.", name: 'Danielle R.', city: 'New York', photo: '' },
+				{ quote: 'The quality exceeded my expectations. The hair is silky, full, and holds its style beautifully all day.', name: 'Michelle T.', city: 'Houston', photo: '' }
+			],
+			/** 3 photo cards. */
+			photos: [
+				{ name: 'Naomi K.', city: 'Toronto', photo: '' },
+				{ name: 'Jessica A.', city: 'Atlanta', photo: '' },
+				{ name: 'Olivia B.', city: 'Chicago', photo: '' }
+			]
+		},
+		/** Contact page FAQ. {returnDays}, {dispatchDays} and {shortName} are filled in automatically. */
+		faq: [
+			{ q: 'How long does delivery take?', a: 'Orders ship within {dispatchDays} business days. Standard delivery takes 3–5 business days, and you will receive a tracking link as soon as your order leaves our studio.' },
+			{ q: 'Can I return a wig?', a: 'Yes. Unworn pieces with the lace uncut and the original packaging can be returned within {returnDays} days for a full refund.' },
+			{ q: 'Which texture is right for me?', a: 'Our Collections page has a texture guide comparing volume, upkeep and heat styling. You can also message us a photo of your natural hair for a personal match.' },
+			{ q: 'Can I dye or heat-style my wig?', a: 'All of our hair is 100% human hair and can be coloured and heat-styled. Always use a heat protectant and keep tools under 180°C / 350°F.' },
+			{ q: 'How long will my wig last?', a: 'With proper care, most {shortName} pieces last 12 months or more. Each order includes a care guide for its texture.' }
+		],
+		journal: samplePosts as JournalPost[]
 	}
 };
 
@@ -120,8 +189,8 @@ const mergeInto = (target: Obj, base: Obj, src: Obj | undefined) => {
 	for (const key of Object.keys(base)) {
 		const b = base[key];
 		const v = src?.[key];
-		// Lists with no default (chosen products): take the saved list as it is.
-		if (Array.isArray(b) && !b.length) target[key] = Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+		// Lists (products, FAQ, articles…): a saved list replaces the default one as a whole.
+		if (Array.isArray(b)) target[key] = Array.isArray(v) ? structuredClone(v) : structuredClone(b);
 		else if (b && typeof b === 'object') mergeInto(target[key] as Obj, b as Obj, v as Obj);
 		else target[key] = v === undefined || v === null || v === '' ? b : v;
 	}
@@ -140,6 +209,14 @@ export function applySettings(saved: unknown) {
 }
 
 export const siteDefaults: SiteSettings = defaults;
+
+/** Fills {returnDays}, {dispatchDays}, {shortName} and {name} in editable text. */
+export const fillIn = (text: string) =>
+	text
+		.replaceAll('{returnDays}', String(site.policies.returnDays))
+		.replaceAll('{dispatchDays}', site.policies.dispatchDays)
+		.replaceAll('{shortName}', site.shortName)
+		.replaceAll('{name}', site.name);
 
 /** "Page — Store name" for <title> tags. */
 export const pageTitle = (page: string) => `${page} — ${site.name}`;

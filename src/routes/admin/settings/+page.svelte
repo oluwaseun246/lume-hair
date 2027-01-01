@@ -34,6 +34,10 @@
 			// Phone number to dial: digits (and a leading +) from what's shown.
 			s.contact.phoneDial = s.contact.phone.replace(/(?!^\+)[^\d]/g, '');
 			s.policies.returnDays = Math.max(0, Math.round(Number(s.policies.returnDays) || 0));
+			s.shop.promoCodes = s.shop.promoCodes
+				.map((p) => ({ code: p.code.trim().toUpperCase().replace(/\s+/g, ''), percent: Math.min(100, Math.max(0, Math.round(Number(p.percent) || 0))) }))
+				.filter((p) => p.code && p.percent);
+			for (const k of ['freeShippingOver', 'standard', 'express', 'international'] as const) s.shop[k] = Math.max(0, Number(s.shop[k]) || 0);
 			await admin.saveSettings($state.snapshot(s));
 			applySettings($state.snapshot(s));
 			saved = true;
@@ -44,8 +48,11 @@
 		}
 	}
 
+	/** Resets only what this page edits (homepage, pages and journal are kept). */
 	function reset() {
-		if (confirm('Put every setting back to the original values? You still need to click Save.')) s = structuredClone(siteDefaults);
+		if (!confirm('Put the store details, shipping, discount codes and demo notice back to the original values? You still need to click Save.')) return;
+		const d = structuredClone(siteDefaults);
+		s = { ...s, name: d.name, shortName: d.shortName, tagline: d.tagline, description: d.description, contact: d.contact, social: d.social, policies: d.policies, demo: d.demo, shop: d.shop };
 	}
 </script>
 
@@ -138,7 +145,62 @@
 					<input id="st-dispatch" bind:value={s.policies.dispatchDays} placeholder="1–2" />
 				</div>
 			</div>
-			<p class="hint">Shipping prices, the free-shipping threshold and discount codes are set in the code (src/lib/pricing.ts), because checkout uses them to calculate what Stripe charges.</p>
+		</section>
+
+		<section class="panel stack">
+			<h2>Shipping</h2>
+			<p class="hint">Checkout charges exactly these amounts (USD).</p>
+			<div class="grid-2">
+				<div class="field">
+					<label for="sh-country">Home country</label>
+					<input id="sh-country" bind:value={s.shop.domesticCountry} />
+					<p class="hint">Gets Standard and Express. Every other country gets International. Must match the country name at checkout.</p>
+				</div>
+				<div class="field">
+					<label for="sh-free">Free Standard shipping on orders over ($)</label>
+					<input id="sh-free" type="number" min="0" step="1" bind:value={s.shop.freeShippingOver} />
+					<p class="hint">0 turns free shipping off.</p>
+				</div>
+				<div class="field">
+					<label for="sh-std">Standard ($)</label>
+					<input id="sh-std" type="number" min="0" step="0.01" bind:value={s.shop.standard} />
+				</div>
+				<div class="field">
+					<label for="sh-exp">Express ($)</label>
+					<input id="sh-exp" type="number" min="0" step="0.01" bind:value={s.shop.express} />
+				</div>
+				<div class="field">
+					<label for="sh-int">International ($)</label>
+					<input id="sh-int" type="number" min="0" step="0.01" bind:value={s.shop.international} />
+				</div>
+			</div>
+		</section>
+
+		<section class="panel stack">
+			<h2>Discount codes</h2>
+			<p class="hint">Customers type these at checkout. Each takes a percentage off the products (not shipping).</p>
+			{#each s.shop.promoCodes as code, i (i)}
+				<div class="code-row">
+					<input aria-label="Code {i + 1}" placeholder="e.g. SUMMER15" bind:value={code.code} class="code" />
+					<span class="pct"><input aria-label="Percent off for code {i + 1}" type="number" min="1" max="100" step="1" bind:value={code.percent} /> % off</span>
+					<button type="button" class="btn small" onclick={() => s.shop.promoCodes.splice(i, 1)}>Remove</button>
+				</div>
+			{:else}
+				<p class="muted">No discount codes.</p>
+			{/each}
+			<button type="button" class="btn small add" onclick={() => s.shop.promoCodes.push({ code: '', percent: 10 })}>+ Add code</button>
+		</section>
+
+		<section class="panel stack">
+			<h2>Demo notice</h2>
+			<label class="check">
+				<input type="checkbox" bind:checked={s.demo.enabled} />
+				<span>Show the demo notice <small>A strip at the bottom of every page. Turn it off when the store is real.</small></span>
+			</label>
+			<div class="field">
+				<label for="st-demo">Notice text</label>
+				<textarea id="st-demo" rows="2" bind:value={s.demo.text}></textarea>
+			</div>
 		</section>
 
 		<div class="foot">
@@ -154,6 +216,37 @@
 		grid-template-columns: 120px minmax(0, 1fr) minmax(0, 2fr);
 		gap: 12px;
 		align-items: center;
+	}
+
+	.code-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.code-row .code {
+		flex: 0 1 280px;
+		min-width: 160px;
+		font-family: ui-monospace, monospace;
+		text-transform: uppercase;
+	}
+
+	.pct {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--text-muted);
+		font-size: 14px;
+		white-space: nowrap;
+	}
+
+	.pct input {
+		width: 80px;
+	}
+
+	.add {
+		justify-self: start;
 	}
 
 	.foot {

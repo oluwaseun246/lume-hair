@@ -1,12 +1,14 @@
 /** /sitemap.xml: every public page, so search engines can find products, collections and articles. */
 import { collections } from '#lib/data/catalog.ts';
-import { getProducts } from '#lib/server/store.ts';
-import { articles } from '#lib/data/journal.ts';
+import { getProducts, getSettings } from '#lib/server/store.ts';
+import { publishedArticles } from '#lib/data/journal.ts';
+import { mergeSettings } from '#lib/site.ts';
 import type { RequestHandler } from './$types';
 
 const staticPages = ['', 'shop', 'collections', 'about', 'contact', 'journal', 'support', 'terms', 'privacy', 'payment-methods'];
 
 export const GET: RequestHandler = async ({ url }) => {
+	const articles = publishedArticles(mergeSettings(await getSettings()).content.journal);
 	const paths = [
 		...staticPages.map((p) => `/${p}`),
 		...collections.map((c) => `/collections/${c.id}`),

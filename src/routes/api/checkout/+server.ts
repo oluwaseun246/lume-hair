@@ -5,7 +5,8 @@
  */
 import { json, error } from '@sveltejs/kit';
 import { stripe } from '#lib/server/stripe.ts';
-import { getProducts } from '#lib/server/store.ts';
+import { getProducts, getSettings } from '#lib/server/store.ts';
+import { applySettings } from '#lib/site.ts';
 import { site } from '#lib/site.ts';
 import { unitPrice, shippingMethods, methodsFor, discountFor, type ShippingMethodId } from '#lib/pricing.ts';
 import type Stripe from 'stripe';
@@ -58,7 +59,9 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		error(400, 'Incomplete shipping address.');
 
 	// Re-price every line from the live catalogue.
-	const { products } = await getProducts();
+	// Shipping prices and discount codes come from the store settings: load the latest.
+	const [{ products }, settings] = await Promise.all([getProducts(), getSettings()]);
+	applySettings(settings);
 	let subtotal = 0;
 	const summary: string[] = [];
 	/** Compact copy of each line for the order history (Stripe metadata: 50 keys, 500 chars each). */

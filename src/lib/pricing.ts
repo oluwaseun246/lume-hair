@@ -1,9 +1,11 @@
 /**
  * Single source of truth for prices: product options, shipping and promo codes.
  * Used by the browser for display AND by the server (/api/checkout) to compute what Stripe charges,
- * so a tampered cart can never change the amount. Placeholder values: set real prices here.
+ * so a tampered cart can never change the amount. Shipping and discount codes come from the store
+ * settings (/admin → Settings); standard option prices are below.
  */
 import type { CategoryId, CatalogItem } from './data/catalog.ts';
+import { site } from './site.ts';
 
 // ---------- Product options ----------
 
@@ -53,30 +55,42 @@ export function unitPrice(
 	return { item, price };
 }
 
-// ---------- Shipping ----------
+// ---------- Shipping (amounts set in /admin → Settings, see site.shop) ----------
 
-export const FREE_SHIPPING_THRESHOLD = 150;
+/** Orders at or above this subtotal get free Standard shipping. */
+export const freeShippingOver = () => Number(site.shop.freeShippingOver) || 0;
 
 export type ShippingMethodId = 'standard' | 'express' | 'international';
+
+const cost = (n: unknown) => Math.max(0, Number(n) || 0);
 
 export const shippingMethods: Record<
 	ShippingMethodId,
 	{ label: string; time: string; days: [number, number]; price: (subtotal: number) => number }
 > = {
-	standard: { label: 'Standard', time: '3–5 business days', days: [3, 5], price: (s) => (s >= FREE_SHIPPING_THRESHOLD ? 0 : 12) },
-	express: { label: 'Express', time: '1–2 business days', days: [1, 2], price: () => 25 },
-	international: { label: 'International', time: '7–14 business days', days: [7, 14], price: () => 30 }
+	standard: {
+		label: 'Standard',
+		time: '3–5 business days',
+		days: [3, 5],
+		price: (s) => (freeShippingOver() > 0 && s >= freeShippingOver() ? 0 : cost(site.shop.standard))
+	},
+	express: { label: 'Express', time: '1–2 business days', days: [1, 2], price: () => cost(site.shop.express) },
+	international: { label: 'International', time: '7–14 business days', days: [7, 14], price: () => cost(site.shop.international) }
 };
 
-export const DOMESTIC_COUNTRY = 'United States';
+export const domesticCountry = () => site.shop.domesticCountry;
 
 export const methodsFor = (country: string): ShippingMethodId[] =>
-	country === DOMESTIC_COUNTRY ? ['standard', 'express'] : ['international'];
+	country === domesticCountry() ? ['standard', 'express'] : ['international'];
 
-// ---------- Promo codes ----------
+// ---------- Promo codes (set in /admin → Settings) ----------
 
-/** Placeholder codes: code → percent off. Real codes are better managed as Stripe promotion codes. */
-export const promoCodes: Record<string, number> = { WELCOME10: 10 };
+/** Percent off for a code (any case), or 0 if it isn't a valid code. */
+export function promoPercent(code: string | null | undefined): number {
+	if (!code) return 0;
+	const found = site.shop.promoCodes.find((p) => p.code.trim().toUpperCase() === code.trim().toUpperCase());
+	return found ? Math.min(100, Math.max(0, Number(found.percent) || 0)) : 0;
+}
 
 export const discountFor = (subtotal: number, promo: string | null | undefined) =>
-	promo && promoCodes[promo] ? Math.round((subtotal * promoCodes[promo]) / 100) : 0;
+	Math.round((subtotal * promoPercent(promo)) / 100);

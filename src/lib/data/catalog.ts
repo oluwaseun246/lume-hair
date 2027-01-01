@@ -21,6 +21,17 @@ export const textures = [
 	{ id: 'kinky-curly', label: 'Kinky Curly' }
 ] as const;
 
+/** Kinds of hair care product (only for the Hair Care category). Add or rename freely. */
+export const careTypes = [
+	{ id: 'shampoo-conditioner', label: 'Shampoo & Conditioner' },
+	{ id: 'oils-serums', label: 'Oils & Serums' },
+	{ id: 'styling', label: 'Styling' },
+	{ id: 'edge-care', label: 'Edge Care' },
+	{ id: 'treatments', label: 'Treatments & Masks' },
+	{ id: 'heat-protection', label: 'Heat Protection' },
+	{ id: 'tools', label: 'Tools & Accessories' }
+] as const;
+
 export const priceRanges = [
 	{ id: 'under-100', label: 'Under $100', min: 0, max: 100 },
 	{ id: '100-200', label: '$100 – $200', min: 100, max: 200 },
@@ -36,6 +47,7 @@ export const sortOptions = [
 
 export type CategoryId = (typeof categories)[number]['id'];
 export type TextureId = (typeof textures)[number]['id'];
+export type CareTypeId = (typeof careTypes)[number]['id'];
 export type PriceRangeId = (typeof priceRanges)[number]['id'];
 export type SortId = (typeof sortOptions)[number]['id'];
 
@@ -56,11 +68,33 @@ export type CatalogItem = {
 	category: CategoryId;
 	/** Hair care products have no texture. */
 	texture?: TextureId;
+	/** Hair care products only: what kind of product it is. */
+	careType?: CareTypeId;
 	badge?: Badge;
 	description: string;
 	inStock: boolean;
 	/** Shown in the homepage "Featured Collection". */
 	featured: boolean;
+	/** Choices shoppers pick (Length, Density…) with extra prices. Unset: the category's standard options (src/lib/pricing.ts). */
+	options?: { name: string; choices: { label: string; extra: number }[] }[];
+	/** The product page "Details" table. Unset: the category's standard details (below). */
+	specs?: [string, string][];
+};
+
+/** Standard "Details" rows per category, used until a product has its own (set in /admin). */
+export const defaultSpecs: Record<CategoryId, [string, string][]> = {
+	wigs: [['Hair', '100% virgin human hair'], ['Lace', 'HD 13x4 lace front'], ['Cap', 'Medium, adjustable straps'], ['Colour', 'Natural, can be dyed']],
+	bundles: [['Hair', '100% virgin human hair'], ['Weft', 'Double machine weft'], ['Weight', '100g per bundle'], ['Colour', 'Natural, can be dyed']],
+	closures: [['Hair', '100% virgin human hair'], ['Lace', 'HD Swiss lace'], ['Parting', 'Free part'], ['Knots', 'Pre-bleached']],
+	'hair-care': [['Suitable for', 'Wigs, bundles and natural hair'], ['Free from', 'Sulfates, parabens'], ['Size', '100 ml'], ['Made in', 'USA']]
+};
+
+/** Product page intro when a product has no description of its own. */
+export const categoryIntros: Record<CategoryId, string> = {
+	wigs: 'A ready-to-wear human hair wig with a pre-plucked HD lace hairline that melts into every skin tone. Adjustable straps and a breathable cap keep it secure and comfortable all day.',
+	bundles: 'Soft, double-wefted bundles cut from a single donor for consistent texture and minimal shedding. Sew in, quick weave or build your own unit.',
+	closures: 'A pre-plucked HD lace piece with bleached knots for a natural parting space. Pair it with matching bundles for a seamless install.',
+	'hair-care': 'Salon-quality care formulated for human hair wigs and natural hair alike. Gentle, sulfate-free and safe for coloured hair.'
 };
 
 /** Fills in the fields the demo data doesn't spell out. */
@@ -79,10 +113,10 @@ export const sampleCatalog: CatalogItem[] = [
 	sample({ id: 'deep-wave-bundles', name: 'Deep Wave Bundles (3 pcs)', price: 136, image: '/samples/weave_img.webp', category: 'bundles', texture: 'water-wave', badge: 'New' }, 'Three deep-wave bundles with a tight, long-lasting curl pattern and natural shine.'),
 	sample({ id: 'kinky-curly-frontal', name: 'Kinky Curly 13x4 Frontal', price: 98, image: '/samples/kink_img.webp', category: 'closures', texture: 'kinky-curly' }, 'A 13x4 ear-to-ear frontal with kinky-curly texture that blends with natural 4B–4C hair.'),
 	sample({ id: 'curly-closure', name: 'Curly 5x5 HD Closure', price: 86, image: '/samples/curly_img.webp', category: 'closures', texture: 'curly' }, 'A 5x5 HD lace closure with springy curls, pre-plucked for a natural parting.'),
-	sample({ id: 'argan-oil-elixir', name: 'Lumé Hair Argan Oil Elixir', price: 28, image: '/samples/argan_oil_img.webp', category: 'hair-care', badge: 'Bestseller' }, 'A lightweight argan oil serum that tames frizz and adds shine without weighing hair down.'),
-	sample({ id: 'moisturizing-shampoo', name: 'Lumé Hair Moisturizing Shampoo', price: 22, image: '/samples/shampoo_img.webp', category: 'hair-care' }, 'A sulfate-free shampoo that cleans gently and keeps wigs and bundles soft.'),
-	sample({ id: 'heat-guard-spray', name: 'Lumé Hair Heat Guard Spray', price: 18, image: '/samples/heat_guard_img.webp', category: 'hair-care' }, 'Protects hair up to 230°C (450°F) before flat-ironing, curling or blow-drying.'),
-	sample({ id: 'grow-edge-stimulator', name: 'Lumé Hair Grow Edge Stimulator', price: 32, image: '/samples/edge_img.webp', category: 'hair-care' }, 'A nourishing edge treatment with biotin and castor oil for fuller-looking edges.'),
+	sample({ id: 'argan-oil-elixir', name: 'Lumé Hair Argan Oil Elixir', price: 28, image: '/samples/argan_oil_img.webp', category: 'hair-care', careType: 'oils-serums', badge: 'Bestseller' }, 'A lightweight argan oil serum that tames frizz and adds shine without weighing hair down.'),
+	sample({ id: 'moisturizing-shampoo', name: 'Lumé Hair Moisturizing Shampoo', price: 22, image: '/samples/shampoo_img.webp', category: 'hair-care', careType: 'shampoo-conditioner' }, 'A sulfate-free shampoo that cleans gently and keeps wigs and bundles soft.'),
+	sample({ id: 'heat-guard-spray', name: 'Lumé Hair Heat Guard Spray', price: 18, image: '/samples/heat_guard_img.webp', category: 'hair-care', careType: 'heat-protection' }, 'Protects hair up to 230°C (450°F) before flat-ironing, curling or blow-drying.'),
+	sample({ id: 'grow-edge-stimulator', name: 'Lumé Hair Grow Edge Stimulator', price: 32, image: '/samples/edge_img.webp', category: 'hair-care', careType: 'edge-care' }, 'A nourishing edge treatment with biotin and castor oil for fuller-looking edges.'),
 ];
 
 // ---------- Collections (one per texture) ----------

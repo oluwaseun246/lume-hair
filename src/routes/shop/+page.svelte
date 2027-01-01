@@ -1,5 +1,5 @@
 <!--
-	Shop listing. Filters live in the URL (?category=wigs&texture=curly,straight&price=under-100&sort=price-asc)
+	Shop listing. Filters live in the URL (?category=wigs&texture=curly,straight&type=oils-serums&price=under-100&sort=price-asc)
 	so header links, shared links and the back button all restore the same view.
 -->
 <script lang="ts">
@@ -17,10 +17,12 @@
 		searchCatalog,
 		categories,
 		textures,
+		careTypes,
 		priceRanges,
 		sortOptions,
 		type CatalogItem,
 		type TextureId,
+		type CareTypeId,
 		type PriceRangeId,
 		type SortId
 	} from '#lib/data/catalog.ts';
@@ -47,6 +49,11 @@
 			.split(',')
 			.filter((t): t is TextureId => textures.some((x) => x.id === t))
 	);
+	const selectedTypes = $derived(
+		(params.get('type') ?? '')
+			.split(',')
+			.filter((t): t is CareTypeId => careTypes.some((x) => x.id === t))
+	);
 	const price = $derived(
 		priceRanges.find((r) => r.id === params.get('price'))?.id ?? (null as PriceRangeId | null)
 	);
@@ -67,6 +74,7 @@
 	function categoryHref(id: string | null) {
 		const url = new URL(page.url.href);
 		url.searchParams.delete('texture');
+		url.searchParams.delete('type');
 		if (id) url.searchParams.set('category', id);
 		else url.searchParams.delete('category');
 		return url.search || '?';
@@ -79,8 +87,13 @@
 		update({ texture: next.join(',') || null });
 	}
 
+	function toggleType(id: CareTypeId) {
+		const next = selectedTypes.includes(id) ? selectedTypes.filter((t) => t !== id) : [...selectedTypes, id];
+		update({ type: next.join(',') || null });
+	}
+
 	function clearFilters() {
-		update({ texture: null, price: null, q: null });
+		update({ texture: null, type: null, price: null, q: null });
 	}
 
 	// ---------- Results ----------
@@ -97,6 +110,13 @@
 		}, {})
 	);
 
+	const typeCounts = $derived(
+		inCategory.reduce<Record<string, number>>((acc, p) => {
+			if (p.careType) acc[p.careType] = (acc[p.careType] ?? 0) + 1;
+			return acc;
+		}, {})
+	);
+
 	const sorters: Record<SortId, ((a: CatalogItem, b: CatalogItem) => number) | null> = {
 		featured: null,
 		'price-asc': (a, b) => a.price - b.price,
@@ -109,6 +129,7 @@
 		const filtered = inCategory.filter(
 			(p) =>
 				(!selectedTextures.length || (p.texture && selectedTextures.includes(p.texture))) &&
+				(!selectedTypes.length || (p.careType && selectedTypes.includes(p.careType))) &&
 				(!range || (p.price >= range.min && p.price < range.max))
 		);
 		const sorter = sorters[sort];
@@ -121,6 +142,10 @@
 		...selectedTextures.map((id) => ({
 			label: textures.find((t) => t.id === id)!.label,
 			remove: () => toggleTexture(id)
+		})),
+		...selectedTypes.map((id) => ({
+			label: careTypes.find((t) => t.id === id)!.label,
+			remove: () => toggleType(id)
 		})),
 		...(price
 			? [{ label: priceRanges.find((r) => r.id === price)!.label, remove: () => update({ price: null }) }]
@@ -177,6 +202,9 @@
 					{price}
 					{textureCounts}
 					onToggleTexture={toggleTexture}
+					{selectedTypes}
+					{typeCounts}
+					onToggleType={toggleType}
 					onPrice={(id) => update({ price: id })}
 				/>
 			</aside>
@@ -280,6 +308,9 @@
 				{price}
 				{textureCounts}
 				onToggleTexture={toggleTexture}
+				{selectedTypes}
+				{typeCounts}
+				onToggleType={toggleType}
 				onPrice={(id) => update({ price: id })}
 			/>
 		</div>

@@ -43,6 +43,9 @@ create table if not exists public.products (
   compare_at numeric(10, 2) check (compare_at is null or compare_at >= 0),
   category text not null check (category in ('wigs', 'bundles', 'closures', 'hair-care')),
   texture text check (texture in ('straight', 'body-wave', 'water-wave', 'curly', 'kinky-curly')),
+  care_type text,
+  options jsonb,
+  specs jsonb,
   badge text check (badge in ('New', 'Bestseller', 'Sale')),
   description text not null default '',
   images text[] not null default '{}',
@@ -53,6 +56,11 @@ create table if not exists public.products (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Databases set up before hair care types existed get the column here.
+alter table public.products add column if not exists care_type text;
+alter table public.products add column if not exists options jsonb;
+alter table public.products add column if not exists specs jsonb;
 
 alter table public.products enable row level security;
 

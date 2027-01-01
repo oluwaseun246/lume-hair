@@ -6,34 +6,16 @@
 	import WishlistButton from '#lib/components/WishlistButton.svelte';
 	import { cart } from '#lib/cart.svelte.ts';
 	import { ui } from '#lib/ui.svelte.ts';
-	import type { CategoryId } from '#lib/data/catalog.ts';
-	import { optionsFor, FREE_SHIPPING_THRESHOLD } from '#lib/pricing.ts';
+	import { defaultSpecs, categoryIntros } from '#lib/data/catalog.ts';
+	import { groupsFor, FREE_SHIPPING_THRESHOLD } from '#lib/pricing.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const p = $derived(data.product);
 
-	const copy: Record<CategoryId, { intro: string; specs: [string, string][] }> = {
-		wigs: {
-			intro: 'A ready-to-wear human hair wig with a pre-plucked HD lace hairline that melts into every skin tone. Adjustable straps and a breathable cap keep it secure and comfortable all day.',
-			specs: [['Hair', '100% virgin human hair'], ['Lace', 'HD 13x4 lace front'], ['Cap', 'Medium, adjustable straps'], ['Colour', 'Natural, can be dyed']]
-		},
-		bundles: {
-			intro: 'Soft, double-wefted bundles cut from a single donor for consistent texture and minimal shedding. Sew in, quick weave or build your own unit.',
-			specs: [['Hair', '100% virgin human hair'], ['Weft', 'Double machine weft'], ['Weight', '100g per bundle'], ['Colour', 'Natural, can be dyed']]
-		},
-		closures: {
-			intro: 'A pre-plucked HD lace piece with bleached knots for a natural parting space. Pair it with matching bundles for a seamless install.',
-			specs: [['Hair', '100% virgin human hair'], ['Lace', 'HD Swiss lace'], ['Parting', 'Free part'], ['Knots', 'Pre-bleached']]
-		},
-		'hair-care': {
-			intro: 'Salon-quality care formulated for human hair wigs and natural hair alike. Gentle, sulfate-free and safe for coloured hair.',
-			specs: [['Suitable for', 'Wigs, bundles and natural hair'], ['Free from', 'Sulfates, parabens'], ['Size', '100 ml'], ['Made in', 'USA']]
-		}
-	};
-
-	const groups = $derived(optionsFor[p.category]);
-	const details = $derived(copy[p.category]);
+	const groups = $derived(groupsFor(p));
+	const intro = $derived(categoryIntros[p.category]);
+	const specs = $derived(p.specs ?? defaultSpecs[p.category]);
 
 	// Selected choice index per option group; reset when navigating to another product.
 	let selected = $state<number[]>([]);
@@ -77,7 +59,7 @@
 
 <svelte:head>
 	<title>{p.name} — {site.name}</title>
-	<meta name="description" content={details.intro} />
+	<meta name="description" content={p.description || intro} />
 </svelte:head>
 
 <Header solid />
@@ -127,11 +109,15 @@
 				{/if}
 			</p>
 
-			<p class="intro">{p.description || details.intro}</p>
+			<p class="intro">{p.description || intro}</p>
 
 			{#if data.texture}
 				<p class="meta">
 					Texture: <a href="/collections/{data.texture.id}">{data.texture.label}</a>
+				</p>
+			{:else if data.careType}
+				<p class="meta">
+					Type: <a href="/shop?category=hair-care&type={data.careType.id}">{data.careType.label}</a>
 				</p>
 			{/if}
 
@@ -196,10 +182,10 @@
 				<details open>
 					<summary>Details</summary>
 					<dl class="specs">
-						{#each details.specs as [term, value] (term)}
+						{#each specs as [term, value], i (i)}
 							<div><dt>{term}</dt><dd>{value}</dd></div>
 						{/each}
-						{#if data.texture}
+						{#if data.texture && !specs.some(([t]) => t.toLowerCase() === 'texture')}
 							<div><dt>Texture</dt><dd>{data.texture.label}</dd></div>
 						{/if}
 					</dl>

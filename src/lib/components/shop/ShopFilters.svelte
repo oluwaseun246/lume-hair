@@ -3,7 +3,7 @@
 	so input ids come from $props.id() to stay unique.
 -->
 <script lang="ts">
-	import { textures, priceRanges, type TextureId, type PriceRangeId } from '#lib/data/catalog.ts';
+	import { textures, careTypes, priceRanges, type TextureId, type CareTypeId, type PriceRangeId } from '#lib/data/catalog.ts';
 
 	type Props = {
 		selectedTextures: TextureId[];
@@ -11,16 +11,40 @@
 		/** Items per texture within the current category; textures with 0 are hidden. */
 		textureCounts: Record<string, number>;
 		onToggleTexture: (id: TextureId) => void;
+		/** Hair care types: same idea as textures. */
+		selectedTypes: CareTypeId[];
+		typeCounts: Record<string, number>;
+		onToggleType: (id: CareTypeId) => void;
 		onPrice: (id: PriceRangeId | null) => void;
 	};
 
-	let { selectedTextures, price, textureCounts, onToggleTexture, onPrice }: Props = $props();
+	let { selectedTextures, price, textureCounts, onToggleTexture, selectedTypes, typeCounts, onToggleType, onPrice }: Props = $props();
 
 	const uid = $props.id();
 	const visibleTextures = $derived(textures.filter((t) => (textureCounts[t.id] ?? 0) > 0));
+	const visibleTypes = $derived(careTypes.filter((t) => (typeCounts[t.id] ?? 0) > 0));
 </script>
 
 <div class="filters">
+	{#if visibleTypes.length}
+		<fieldset>
+			<legend>Hair care type</legend>
+			{#each visibleTypes as t (t.id)}
+				<label class="option" for="{uid}-c-{t.id}">
+					<input
+						id="{uid}-c-{t.id}"
+						type="checkbox"
+						checked={selectedTypes.includes(t.id)}
+						onchange={() => onToggleType(t.id)}
+					/>
+					<span class="box" aria-hidden="true"></span>
+					<span class="label">{t.label}</span>
+					<span class="count">{typeCounts[t.id]}</span>
+				</label>
+			{/each}
+		</fieldset>
+	{/if}
+
 	{#if visibleTextures.length}
 		<fieldset>
 			<legend>Texture</legend>

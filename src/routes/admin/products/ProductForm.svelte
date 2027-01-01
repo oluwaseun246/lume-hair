@@ -1,8 +1,9 @@
 <!-- Add / edit product form, used by /admin/products/new and /admin/products/[id]. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { untrack } from 'svelte';
 	import { admin, type AdminProduct } from '#lib/admin.svelte.ts';
-	import { categories, textures, badges } from '#lib/data/catalog.ts';
+	import { categories, textures, careTypes, badges, defaultSpecs } from '#lib/data/catalog.ts';
 	import { optionsFor } from '#lib/pricing.ts';
 	import { slugify } from '#lib/store-types.ts';
 	import { money } from '#lib/components/cart/format.ts';
@@ -43,12 +44,42 @@
 		if (!slugTouched) p.id = slugify(p.name);
 	});
 
-	// Hair care has no texture.
+	// Hair care has a type instead of a texture.
 	$effect(() => {
 		if (p.category === 'hair-care') p.texture = undefined;
+		else p.careType = undefined;
 	});
 
-	const groups = $derived(optionsFor[p.category]);
+	// ---------- Options (Length, Density…) and Details ----------
+
+	type Group = { name: string; choices: { label: string; extra: number }[] };
+	type Row = { label: string; value: string };
+	const standardOptions = (cat: AdminProduct['category']): Group[] => structuredClone(optionsFor[cat]);
+	const standardSpecs = (cat: AdminProduct['category']): Row[] => defaultSpecs[cat].map(([label, value]) => ({ label, value }));
+
+	// svelte-ignore state_referenced_locally
+	let groups = $state<Group[]>(structuredClone(p.options ?? optionsFor[p.category]));
+	// svelte-ignore state_referenced_locally
+	let specs = $state<Row[]>((p.specs ?? defaultSpecs[p.category]).map(([label, value]) => ({ label, value })));
+	// Until edited by hand, options and details follow the category.
+	// svelte-ignore state_referenced_locally
+	let groupsTouched = $state(!!p.options);
+	// svelte-ignore state_referenced_locally
+	let specsTouched = $state(!!p.specs);
+	let firstRun = true;
+	$effect(() => {
+		const cat = p.category;
+		if (firstRun) {
+			firstRun = false;
+			return;
+		}
+		untrack(() => {
+			if (!groupsTouched) groups = standardOptions(cat);
+			if (!specsTouched) specs = standardSpecs(cat);
+		});
+	});
+
+	const categoryName = $derived(categories.find((c) => c.id === p.category)?.label ?? '');
 
 	// ---------- Photos ----------
 
@@ -106,6 +137,14 @@
 		if (!(p.price >= 0)) e.price = 'Enter a price.';
 		if (p.compareAt != null && p.compareAt !== 0 && p.compareAt <= p.price) e.compareAt = 'The original price should be higher than the price.';
 		if (!p.images.length) e.images = 'Add at least one photo.';
+		groups.forEach((g, i) => {
+			if (!g.name.trim()) e[`g${i}`] = 'Give this option a name, e.g. Length.';
+			else if (!g.choices.some((c) => c.label.trim())) e[`g${i}`] = `Add at least one choice for ${g.name}, or remove it.`;
+			else {
+				const labels = g.choices.map((c) => c.label.trim().toLowerCase()).filter(Boolean);
+				if (new Set(labels).size !== labels.length) e[`g${i}`] = `Two ${g.name} choices have the same name.`;
+			}
+		});
 		errors = e;
 		return !Object.keys(e).length;
 	}
@@ -119,7 +158,17 @@
 		}
 		saving = true;
 		try {
-			const clean = { ...p, name: p.name.trim(), compareAt: p.compareAt || undefined, image: p.images[0] };
+			const clean = {
+				...p,
+				name: p.name.trim(),
+				compareAt: p.compareAt || undefined,
+				image: p.images[0],
+				options: groups.map((g) => ({
+					name: g.name.trim(),
+					choices: g.choices.filter((c) => c.label.trim()).map((c) => ({ label: c.label.trim(), extra: Math.max(0, Number(c.extra) || 0) }))
+				})),
+				specs: specs.filter((r) => r.label.trim() && r.value.trim()).map((r) => [r.label.trim(), r.value.trim()] as [string, string])
+			};
 			await admin.saveProduct(clean, originalId);
 			// Photos removed from a saved product: delete them from storage now.
 			for (const url of product?.images ?? []) if (!p.images.includes(url)) admin.removeImage(url).catch(() => {});
@@ -252,18 +301,61 @@
 						{#if errors.compareAt}<p class="error-text">{errors.compareAt}</p>{:else}<p class="hint">Shown crossed out, for items on sale.</p>{/if}
 					</div>
 				</div>
-				{#if groups.length}
-					<div class="options-note">
-						<p class="label">Options customers choose</p>
-						{#each groups as g (g.name)}
-							<p class="hint">
-								<strong>{g.name}:</strong>
-								{g.choices.map((c) => (c.extra ? `${c.label} (+${money(c.extra)})` : c.label)).join(' · ')}
-							</p>
-						{/each}
-						<p class="hint">These are the same for every {categories.find((c) => c.id === p.category)?.label.toLowerCase()} product.</p>
+
+			</section>
+
+			<section class="panel stack">
+				<div class="sec-head">
+					<h2>Options customers choose</h2>
+					<button type="button" class="link" onclick={() => { groups = standardOptions(p.category); groupsTouched = false; }}>Use standard {categoryName} options</button>
+				</div>
+				<p class="hint">Shown as buttons on the product page. The first choice is picked by default. “Extra” is added to the price above (0 = no extra).</p>
+
+				{#each groups as g, gi (gi)}
+					<div class="group" oninput={() => (groupsTouched = true)}>
+						<div class="group-head">
+							<input aria-label="Option name" placeholder="Option name, e.g. Length" bind:value={g.name} aria-invalid={!!errors[`g${gi}`]} />
+							<button type="button" class="btn small" onclick={() => { groups.splice(gi, 1); groupsTouched = true; }}>Remove option</button>
+						</div>
+						<div class="choices">
+							{#each g.choices as c, ci (ci)}
+								<div class="choice">
+									<input aria-label="{g.name || 'Option'} choice {ci + 1}" placeholder='e.g. 18"' bind:value={c.label} />
+									<span class="extra">
+										<span aria-hidden="true">+$</span>
+										<input aria-label="Extra price for {c.label || `choice ${ci + 1}`}" type="number" min="0" step="1" inputmode="decimal" bind:value={c.extra} />
+									</span>
+									<button type="button" class="x" aria-label="Remove {c.label || 'choice'}" onclick={() => { g.choices.splice(ci, 1); groupsTouched = true; }}>×</button>
+								</div>
+							{/each}
+							<button type="button" class="add" onclick={() => { g.choices.push({ label: '', extra: 0 }); groupsTouched = true; }}>+ Add choice</button>
+						</div>
+						{#if errors[`g${gi}`]}<p class="error-text">{errors[`g${gi}`]}</p>{/if}
 					</div>
+				{:else}
+					<p class="muted">No options. Customers just choose a quantity.</p>
+				{/each}
+				{#if groups.length < 4}
+					<button type="button" class="btn small add-group" onclick={() => { groups.push({ name: '', choices: [{ label: '', extra: 0 }] }); groupsTouched = true; }}>+ Add option (e.g. Colour, Size)</button>
 				{/if}
+			</section>
+
+			<section class="panel stack">
+				<div class="sec-head">
+					<h2>Details table</h2>
+					<button type="button" class="link" onclick={() => { specs = standardSpecs(p.category); specsTouched = false; }}>Use standard {categoryName} details</button>
+				</div>
+				<p class="hint">The “Details” table on the product page. Empty rows are left out.</p>
+				<div class="specs" oninput={() => (specsTouched = true)}>
+					{#each specs as r, i (i)}
+						<div class="spec">
+							<input aria-label="Detail {i + 1} name" placeholder="e.g. Lace" bind:value={r.label} />
+							<input aria-label="Detail {i + 1} value" placeholder="e.g. HD 13x4 lace front" bind:value={r.value} />
+							<button type="button" class="x" aria-label="Remove {r.label || 'row'}" onclick={() => { specs.splice(i, 1); specsTouched = true; }}>×</button>
+						</div>
+					{/each}
+				</div>
+				<button type="button" class="add" onclick={() => { specs.push({ label: '', value: '' }); specsTouched = true; }}>+ Add row</button>
 			</section>
 		</div>
 
@@ -289,7 +381,16 @@
 						{#each categories as c (c.id)}<option value={c.id}>{c.label}</option>{/each}
 					</select>
 				</div>
-				{#if p.category !== 'hair-care'}
+				{#if p.category === 'hair-care'}
+					<div class="field">
+						<label for="pf-type">Type</label>
+						<select id="pf-type" value={p.careType ?? ''} onchange={(e) => (p.careType = (e.currentTarget.value || undefined) as typeof p.careType)}>
+							<option value="">Choose a type</option>
+							{#each careTypes as t (t.id)}<option value={t.id}>{t.label}</option>{/each}
+						</select>
+						<p class="hint">Shoppers can filter Hair Care by type in the shop.</p>
+					</div>
+				{:else}
 					<div class="field">
 						<label for="pf-tex">Texture</label>
 						<select id="pf-tex" value={p.texture ?? ''} onchange={(e) => (p.texture = (e.currentTarget.value || undefined) as typeof p.texture)}>
@@ -483,16 +584,120 @@
 		box-shadow: 0 0 0 3px rgba(17, 16, 19, 0.15);
 	}
 
-	.options-note {
-		display: grid;
-		gap: 4px;
-		padding: 14px;
-		border-radius: 10px;
-		background: #f7f5f2;
+	.sec-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
 	}
 
-	.options-note p {
-		margin: 0;
+	.link {
+		font-size: 13px;
+		color: var(--text-muted);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.group {
+		display: grid;
+		gap: 10px;
+		padding: 14px;
+		border: 1px solid #ebe7e2;
+		border-radius: 12px;
+		background: #faf9f7;
+	}
+
+	.group-head {
+		display: flex;
+		gap: 8px;
+	}
+
+	.group-head input {
+		flex: 1;
+		font-weight: 500;
+	}
+
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.choice,
+	.spec {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.choice {
+		padding: 4px;
+		border: 1px solid #dcd8d3;
+		border-radius: 10px;
+		background: var(--white);
+	}
+
+	.choice > input {
+		width: 90px;
+		padding: 6px 8px !important;
+		border: 0 !important;
+	}
+
+	.extra {
+		display: flex;
+		align-items: center;
+		padding-left: 6px;
+		border-left: 1px solid #ebe7e2;
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+
+	.extra input {
+		width: 64px;
+		padding: 6px 4px !important;
+		border: 0 !important;
+	}
+
+	.x {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		color: var(--text-muted);
+		font-size: 16px;
+	}
+
+	.x:hover {
+		background: #f3f1ee;
+		color: #b42318;
+	}
+
+	.add {
+		justify-self: start;
+		padding: 6px 2px;
+		font-size: 14px;
+		font-weight: 500;
+		color: var(--plum);
+	}
+
+	.add-group {
+		justify-self: start;
+	}
+
+	.specs {
+		display: grid;
+		gap: 8px;
+	}
+
+	.spec input:first-child {
+		flex: 0 0 34%;
+	}
+
+	.spec input:nth-child(2) {
+		flex: 1;
 	}
 
 	.danger-zone {

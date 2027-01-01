@@ -44,6 +44,10 @@ function friendly(e: { code?: string; message?: string }): Error {
 	if (e.code === '23505') return new Error('A product with this web address already exists. Change the web address (slug).');
 	if (e.code === '42501' || /row-level security|permission/i.test(e.message ?? ''))
 		return new Error('You don’t have permission to do that. Make sure your email is in the admins list.');
+	if (e.code === 'PGRST204' || /care_type|'options'|'specs'/.test(e.message ?? ''))
+		return new Error(
+			'The database needs a small update. In Supabase → SQL Editor, run: alter table public.products add column if not exists care_type text, add column if not exists options jsonb, add column if not exists specs jsonb; notify pgrst, \'reload schema\';'
+		);
 	if (e.code === '23514') return new Error('One of the values isn’t allowed. Check the price, category and web address.');
 	return new Error(e.message || 'Something went wrong. Please try again.');
 }

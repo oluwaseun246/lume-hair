@@ -30,6 +30,10 @@ export const optionsFor: Record<CategoryId, OptionGroup[]> = {
 	'hair-care': []
 };
 
+/** The options a product offers: its own if set in /admin, otherwise its category's standard ones. */
+export const groupsFor = (item: Pick<CatalogItem, 'category' | 'options'>): OptionGroup[] =>
+	item.options ?? optionsFor[item.category];
+
 /** Unit price for a product with the given option labels, or null if the id/options are invalid or it's sold out. */
 export function unitPrice(
 	products: CatalogItem[],
@@ -39,7 +43,7 @@ export function unitPrice(
 	const item = products.find((p) => p.id === id);
 	if (!item || !item.inStock) return null;
 	let price = item.price;
-	const groups = optionsFor[item.category];
+	const groups = groupsFor(item);
 	if (Object.keys(options).length !== groups.length) return null;
 	for (const g of groups) {
 		const choice = g.choices.find((c) => c.label === options[g.name]);

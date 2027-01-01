@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { admin, type AdminProduct } from '#lib/admin.svelte.ts';
-	import { categories, sampleCatalog } from '#lib/data/catalog.ts';
+	import { categories, careTypes, sampleCatalog } from '#lib/data/catalog.ts';
 	import { money } from '#lib/components/cart/format.ts';
 	import { mergeSettings } from '#lib/site.ts';
 
@@ -182,7 +182,10 @@
 								{#if p.badge}<span class="pill">{p.badge}</span>{/if}
 							</span>
 						</td>
-						<td>{categoryLabel(p.category)}</td>
+						<td>
+							{categoryLabel(p.category)}
+							{#if p.careType}<span class="muted sub">{careTypes.find((t) => t.id === p.careType)?.label}</span>{/if}
+						</td>
 						<td>
 							{money(p.price)}
 							{#if p.compareAt}<s class="muted">{money(p.compareAt)}</s>{/if}
@@ -236,6 +239,11 @@
 		flex-wrap: wrap;
 		gap: 10px;
 		margin-top: 8px;
+	}
+
+	.sub {
+		display: block;
+		font-size: 13px;
 	}
 
 	.order-col {

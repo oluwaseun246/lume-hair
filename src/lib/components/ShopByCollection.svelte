@@ -1,24 +1,17 @@
 <script lang="ts">
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
-	import straightImg from '#lib/assets/staright_img.webp';
-	import weaveImg from '#lib/assets/weave_img.webp';
-	import kinkyImg from '#lib/assets/kink_img.webp';
-	import curlyImg from '#lib/assets/curly_img.webp';
+	import { site } from '#lib/site.ts';
 
-	const collections: Product[] = [
-		{ name: 'Straight Hair', image: straightImg, href: '/collections/straight' },
-		{ name: 'Weave Hair', image: weaveImg, href: '/shop?category=bundles' },
-		{ name: 'Kinky Curly', image: kinkyImg, href: '/collections/kinky-curly' },
-		{ name: 'Curly Hair', image: curlyImg, href: '/collections/curly' }
-	];
+	/** The 4 "Shop by Texture" tiles, edited in /admin → Homepage. */
+	const collections: Product[] = site.home.textures.tiles.map((t) => ({ name: t.name, image: t.image, href: t.link || '/collections' }));
 </script>
 
 <ProductGridSection
 	id="shop"
-	eyebrow="Shop by Collection"
-	title="Shop by Texture, Looks"
-	description="Discover premium human hair wigs in a variety of textures, from sleek straight styles to voluminous curls, crafted."
+	eyebrow={site.home.textures.eyebrow}
+	title={site.home.textures.title}
+	description={site.home.textures.description}
 	descriptionWidth="520px"
 	items={collections}
 	ctaLabel="View All"

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { admin } from '#lib/admin.svelte.ts';
-	import { siteDefaults, applySettings, type SiteSettings } from '#lib/site.ts';
+	import { siteDefaults, applySettings, mergeSettings, type SiteSettings } from '#lib/site.ts';
 
 	let s = $state<SiteSettings>(structuredClone(siteDefaults));
 	let loading = $state(true);
@@ -10,19 +10,7 @@
 
 	admin
 		.getSettings()
-		.then((saved) => {
-			// Saved values over the defaults, so new fields always have something.
-			const merged = structuredClone(siteDefaults);
-			const deep = (t: Record<string, unknown>, src: Record<string, unknown> | undefined) => {
-				for (const k of Object.keys(t)) {
-					const v = src?.[k];
-					if (t[k] && typeof t[k] === 'object') deep(t[k] as Record<string, unknown>, v as Record<string, unknown>);
-					else if (v !== undefined && v !== null && v !== '') t[k] = v;
-				}
-			};
-			deep(merged as unknown as Record<string, unknown>, saved as Record<string, unknown>);
-			s = merged;
-		})
+		.then((saved) => (s = mergeSettings(saved)))
 		.catch((e) => (error = (e as Error).message))
 		.finally(() => (loading = false));
 

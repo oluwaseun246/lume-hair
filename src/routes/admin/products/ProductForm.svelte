@@ -278,10 +278,7 @@
 					<input type="checkbox" bind:checked={p.inStock} />
 					<span>In stock <small>Untick to show “Sold out”.</small></span>
 				</label>
-				<label class="check">
-					<input type="checkbox" bind:checked={p.featured} />
-					<span>Feature on homepage <small>The first 4 featured products appear there.</small></span>
-				</label>
+				<p class="hint">To show it on the homepage, pick it in <a href="/admin/homepage">Homepage</a>.</p>
 			</section>
 
 			<section class="panel stack">
@@ -308,11 +305,6 @@
 						<option value="">None</option>
 						{#each badges as b (b)}<option value={b}>{b}</option>{/each}
 					</select>
-				</div>
-				<div class="field">
-					<label for="pf-sort">Position</label>
-					<input id="pf-sort" type="number" step="1" value={p.sort} oninput={(e) => (p.sort = Math.round(num(e.currentTarget.value) ?? 0))} />
-					<p class="hint">Lower numbers show first in the shop.</p>
 				</div>
 			</section>
 

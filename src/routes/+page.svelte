@@ -17,7 +17,7 @@
 	<title>{site.name} — {site.tagline}</title>
 	<meta
 		name="description"
-		content="Premium human hair wigs with natural movement, flawless texture, and effortless styling for every occasion."
+		content={site.description}
 	/>
 </svelte:head>
 
@@ -28,25 +28,25 @@
 	<FeaturedCollection />
 	<ImageBanner
 		id="premium"
-		image={premiumWigBg}
+		image={site.home.banner1.image || premiumWigBg}
 		fallbackColor="#d9e1e4"
-		title="Experience Premium Wigs Like Never Before"
-		description="Everything you need from luxury wigs, designed for comfort, confidence, natural beauty, and effortless styling."
-		ctaLabel="Shop Now"
-		ctaHref="/shop"
+		title={site.home.banner1.title}
+		description={site.home.banner1.description}
+		ctaLabel={site.home.banner1.buttonLabel}
+		ctaHref={site.home.banner1.buttonLink}
 	/>
 	<AboutSection />
 	<ShopByCollection />
 	<ImageBanner
 		id="natural-beauty"
-		image={naturalBeautyBg}
+		image={site.home.banner2.image || naturalBeautyBg}
 		fallbackColor="#d6a888"
 		position="center 30%"
 		mobilePosition="50% 20%"
-		title="Embrace Your Natural Beauty With Lumé"
-		description="Experience premium textured wigs crafted for volume, comfort, and confidence that lasts every day."
-		ctaLabel="Shop Collection"
-		ctaHref="/collections"
+		title={site.home.banner2.title}
+		description={site.home.banner2.description}
+		ctaLabel={site.home.banner2.buttonLabel}
+		ctaHref={site.home.banner2.buttonLink}
 	/>
 	<HairCareSection />
 	<Testimonials />

@@ -143,6 +143,11 @@
 	color: #8a5a00;
 }
 
+.admin-ui .pill.info {
+	background: #e3efff;
+	color: #1d4ed8;
+}
+
 .admin-ui .pill.off {
 	background: #eeecea;
 	color: #6f6b66;

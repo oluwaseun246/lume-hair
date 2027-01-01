@@ -13,6 +13,10 @@ const countryNames: Record<string, string> = {
 	ZA: 'South Africa'
 };
 
+/** Set by the store in /admin → Orders; saved on the Stripe payment's metadata. */
+export const fulfillmentStatuses = ['Processing', 'Shipped', 'Delivered'] as const;
+export type FulfillmentStatus = (typeof fulfillmentStatuses)[number];
+
 type LineMeta = { id: string; o: Record<string, string>; q: number; p: number };
 
 export function toOrder(session: Stripe.Checkout.Session, catalog: CatalogItem[]): Order | null {
@@ -63,7 +67,10 @@ export function toOrder(session: Stripe.Checkout.Session, catalog: CatalogItem[]
 		promo: meta.promo || undefined,
 		shippingCost: cents(session.total_details?.amount_shipping),
 		total: cents(session.amount_total),
-		status: 'Processing'
+		status: fulfillmentStatuses.includes(intent?.metadata?.fulfillment as FulfillmentStatus)
+			? (intent!.metadata.fulfillment as FulfillmentStatus)
+			: 'Processing',
+		tracking: intent?.metadata?.tracking || undefined
 	};
 }
 

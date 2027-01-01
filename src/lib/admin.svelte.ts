@@ -6,6 +6,9 @@
 import { getSupabase } from './supabase.ts';
 import { productToRow, rowToProduct, type ProductRow, type SiteSettings } from './store-types.ts';
 import type { CatalogItem } from './data/catalog.ts';
+import type { Order } from './orders.svelte.ts';
+
+export type OrdersResult = { orders: Order[]; stripeMode: 'test' | 'live' | null };
 
 export type AdminStatus =
 	| 'checking'
@@ -157,6 +160,35 @@ class Admin {
 	async token(): Promise<string | null> {
 		const { data } = await db().auth.getSession();
 		return data.session?.access_token ?? null;
+	}
+
+	// ---------- Orders (from Stripe, via /api/admin/orders) ----------
+
+	#ordersCache = new Map<number, { at: number; result: Promise<OrdersResult> }>();
+
+	/** Paid orders from the last `days` days, newest first. Cached for a minute between pages. */
+	orders(days = 365, fresh = false): Promise<OrdersResult> {
+		const hit = this.#ordersCache.get(days);
+		if (hit && !fresh && Date.now() - hit.at < 60_000) return hit.result;
+		const result = (async () => {
+			const res = await fetch(`/api/admin/orders?days=${days}`, { headers: { authorization: `Bearer ${await this.token()}` } });
+			if (!res.ok) throw new Error(res.status === 403 ? 'Your account can’t see orders.' : 'Couldn’t load orders from Stripe. Try again.');
+			return (await res.json()) as OrdersResult;
+		})();
+		result.catch(() => this.#ordersCache.delete(days));
+		this.#ordersCache.set(days, { at: Date.now(), result });
+		return result;
+	}
+
+	/** Marks an order Processing / Shipped / Delivered, with an optional tracking number. */
+	async updateOrder(paymentIntentId: string, status: Order['status'], tracking: string) {
+		const res = await fetch('/api/admin/orders', {
+			method: 'PATCH',
+			headers: { authorization: `Bearer ${await this.token()}`, 'content-type': 'application/json' },
+			body: JSON.stringify({ paymentIntentId, status, tracking })
+		});
+		if (!res.ok) throw new Error('Couldn’t update the order. Try again.');
+		this.#ordersCache.clear();
 	}
 }
 

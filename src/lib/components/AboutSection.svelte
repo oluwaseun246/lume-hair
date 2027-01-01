@@ -1,13 +1,10 @@
 <script lang="ts">
 	import SectionHeading from './SectionHeading.svelte';
 	import StatCounter from './StatCounter.svelte';
+	import { site } from '#lib/site.ts';
 
-	const stats = [
-		{ value: 12, suffix: '+', label: 'Years of Excellence' },
-		{ value: 10, suffix: 'K+', label: 'Happy Customers' },
-		{ value: 100, suffix: '%', label: 'Premium Human Hair' },
-		{ value: 50, suffix: 'K+', label: 'Luxury Wigs Sold' }
-	];
+	const about = site.home.about;
+	const stats = about.stats.filter((s) => s.label).map((s) => ({ ...s, value: Number(s.value) || 0 }));
 </script>
 
 <section class="about" id="about" aria-labelledby="about-title">
@@ -16,9 +13,9 @@
 			id="about-title"
 			align="left"
 			size="lg"
-			eyebrow="About Us"
-			title="Elevating Beauty One Strand at a Time"
-			description="For years, we've been dedicated to providing premium human hair wigs that blend luxury, comfort, and confidence. Every piece is carefully selected to deliver a natural look, exceptional quality, and timeless beauty."
+			eyebrow={about.eyebrow}
+			title={about.title}
+			description={about.description}
 		/>
 	</div>
 

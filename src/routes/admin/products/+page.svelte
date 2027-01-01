@@ -3,6 +3,7 @@
 	import { admin, type AdminProduct } from '#lib/admin.svelte.ts';
 	import { categories, sampleCatalog } from '#lib/data/catalog.ts';
 	import { money } from '#lib/components/cart/format.ts';
+	import { mergeSettings } from '#lib/site.ts';
 
 	let products = $state<AdminProduct[]>([]);
 	let loading = $state(true);
@@ -27,6 +28,42 @@
 		}
 	}
 	load();
+
+	// Which products the homepage shows (chosen in /admin → Homepage), for the "On homepage" tag.
+	let onHomepage = $state(new Set<string>());
+	admin
+		.getSettings()
+		.then((saved) => {
+			const home = mergeSettings(saved).home;
+			onHomepage = new Set([...home.featured.products, ...home.hairCare.products]);
+		})
+		.catch(() => {});
+
+	// ---------- Shop order (↑ ↓) ----------
+
+	/** Arrows only make sense on the full, unfiltered list. */
+	const canReorder = $derived(filter === 'all' && !query.trim());
+
+	async function move(i: number, by: -1 | 1) {
+		const j = i + by;
+		if (j < 0 || j >= products.length) return;
+		const list = [...products];
+		[list[i], list[j]] = [list[j], list[i]];
+		// Renumber 10, 20, 30… and save only the ones that changed.
+		const changed = list.map((p, k) => ({ p, sort: (k + 1) * 10 })).filter(({ p, sort }) => p.sort !== sort);
+		for (const { p, sort } of changed) p.sort = sort;
+		products = list;
+		busy = 'order';
+		error = '';
+		try {
+			await Promise.all(changed.map(({ p, sort }) => admin.updateFields(p.id, { sort })));
+		} catch (e) {
+			error = (e as Error).message;
+			await load();
+		} finally {
+			busy = null;
+		}
+	}
 
 	const categoryLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 
@@ -116,6 +153,7 @@
 		<table>
 			<thead>
 				<tr>
+					<th class="order-col">{#if canReorder}Order{/if}</th>
 					<th colspan="2">Product</th>
 					<th>Category</th>
 					<th>Price</th>
@@ -127,11 +165,20 @@
 			<tbody>
 				{#each shown as p (p.id)}
 					<tr class:dim={!p.published}>
+						<td class="order-col">
+							{#if canReorder}
+								{@const i = products.indexOf(p)}
+								<span class="arrows">
+									<button onclick={() => move(i, -1)} disabled={i === 0 || !!busy} aria-label="Move {p.name} up">↑</button>
+									<button onclick={() => move(i, 1)} disabled={i === products.length - 1 || !!busy} aria-label="Move {p.name} down">↓</button>
+								</span>
+							{/if}
+						</td>
 						<td class="img-cell"><img class="thumb" src={p.image} alt="" width="44" height="55" loading="lazy" /></td>
 						<td>
 							<a class="name" href="/admin/products/{p.id}">{p.name}</a>
 							<span class="tags">
-								{#if p.featured}<span class="pill">Featured</span>{/if}
+								{#if onHomepage.has(p.id)}<span class="pill info">On homepage</span>{/if}
 								{#if p.badge}<span class="pill">{p.badge}</span>{/if}
 							</span>
 						</td>
@@ -150,18 +197,23 @@
 								<span class="pill {p.published ? 'good' : 'off'}">{p.published ? 'Live' : 'Hidden'}</span>
 							</button>
 						</td>
-						<td class="actions">
-							<a class="btn small" href="/admin/products/{p.id}">Edit</a>
-							{#if p.published}<a class="btn small" href="/shop/{p.id}" target="_blank" rel="noopener">View</a>{/if}
+						<td>
+							<span class="actions">
+								<a class="btn small" href="/admin/products/{p.id}">Edit</a>
+								{#if p.published}<a class="btn small" href="/shop/{p.id}" target="_blank" rel="noopener">View</a>{/if}
+							</span>
 						</td>
 					</tr>
 				{:else}
-					<tr><td colspan="7" class="muted">No products match.</td></tr>
+					<tr><td colspan="8" class="muted">No products match.</td></tr>
 				{/each}
 			</tbody>
 		</table>
 	</div>
-	<p class="hint">Tip: click a Stock or On store tag to switch it. Hidden products stay in the admin but disappear from the shop.</p>
+	<p class="hint">
+		Tips: this list is in the same order as your shop. Use the ↑ ↓ arrows to move a product up or down{canReorder ? '' : ' (they appear when “All” is selected and the search is empty)'}.
+		Click a Stock or On store tag to switch it. Hidden products stay here but disappear from the shop.
+	</p>
 {/if}
 
 <style>
@@ -184,6 +236,35 @@
 		flex-wrap: wrap;
 		gap: 10px;
 		margin-top: 8px;
+	}
+
+	.order-col {
+		width: 64px;
+		padding-right: 0 !important;
+	}
+
+	.arrows {
+		display: inline-flex;
+		gap: 4px;
+	}
+
+	.arrows button {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		border: 1px solid #dcd8d3;
+		border-radius: 8px;
+		background: var(--white);
+		font-size: 13px;
+	}
+
+	.arrows button:hover:not(:disabled) {
+		border-color: var(--ink);
+	}
+
+	.arrows button:disabled {
+		opacity: 0.3;
 	}
 
 	.toolbar {

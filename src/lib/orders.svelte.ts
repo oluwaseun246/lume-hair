@@ -37,6 +37,8 @@ export type Order = {
 	shippingCost: number;
 	total: number;
 	status: 'Awaiting payment' | 'Processing' | 'Shipped' | 'Delivered';
+	/** Tracking number or link, added by the store in /admin → Orders. */
+	tracking?: string;
 };
 
 const KEY = 'lume-orders';

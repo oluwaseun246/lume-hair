@@ -197,12 +197,13 @@
 										<a href="/checkout/success?order={o.id}">
 											<span class="o-head">
 												<span class="o-id">{o.id}</span>
-												<span class="o-status">{o.status}</span>
+												<span class="o-status" class:shipped={o.status === 'Shipped'} class:delivered={o.status === 'Delivered'}>{o.status}</span>
 											</span>
 											<span class="o-meta">
 												{new Date(o.placedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
 												· {o.lines.reduce((n, l) => n + l.qty, 0)} {o.lines.reduce((n, l) => n + l.qty, 0) === 1 ? 'item' : 'items'} · {money(o.total)}
 											</span>
+											{#if o.tracking}<span class="o-meta">Tracking: <strong>{o.tracking}</strong></span>{/if}
 											<span class="o-thumbs">
 												{#each o.lines.filter((l) => l.image).slice(0, 4) as l (l.key)}
 													<img src={l.image} alt="" width="48" height="60" />
@@ -662,6 +663,14 @@
 		font-family: var(--font-ui);
 		font-size: 13px;
 		font-weight: 500;
+	}
+
+	.o-status.shipped {
+		background: #e3efff;
+	}
+
+	.o-status.delivered {
+		background: #e4f5e9;
 	}
 
 	.o-meta {

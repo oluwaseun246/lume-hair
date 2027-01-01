@@ -12,13 +12,12 @@
 	Promise.all([
 		admin.listProducts().then((p) => (products = p)),
 		admin
-			.token()
-			.then((t) => fetch('/api/admin/orders', { headers: { authorization: `Bearer ${t}` } }))
-			.then((r) => (r.ok ? r.json() : { orders: [], stripeMode: null }))
+			.orders(365)
 			.then((d) => {
 				orders = d.orders;
 				stripeMode = d.stripeMode;
 			})
+			.catch(() => (stripeMode = null))
 	])
 		.catch(() => {})
 		.finally(() => (loading = false));
@@ -31,8 +30,8 @@
 	const stats = $derived([
 		{ label: 'Revenue, last 30 days', value: money(revenue), href: '/admin/orders' },
 		{ label: 'Orders, last 30 days', value: String(recent.length), href: '/admin/orders' },
-		{ label: 'Products live', value: String(products.filter((p) => p.published).length), href: '/admin/products' },
-		{ label: 'Sold out', value: String(products.filter((p) => !p.inStock).length), href: '/admin/products' }
+		{ label: 'Orders to ship', value: String(orders.filter((o) => o.status === 'Processing').length), href: '/admin/orders' },
+		{ label: 'Products live', value: String(products.filter((p) => p.published).length), href: '/admin/products' }
 	]);
 </script>
 
@@ -95,6 +94,10 @@
 		{:else}
 			{@const soldOut = products.filter((p) => !p.inStock)}
 			{@const hidden = products.filter((p) => !p.published)}
+			{@const toShip = orders.filter((o) => o.status === 'Processing').length}
+			{#if toShip}
+				<p class="ship"><a href="/admin/orders">{toShip} {toShip === 1 ? 'order is' : 'orders are'} waiting to ship →</a></p>
+			{/if}
 			{#if !products.length}
 				<p class="muted">No products yet. <a href="/admin/products">Add your first product</a> or import the samples.</p>
 			{:else if !soldOut.length && !hidden.length}
@@ -114,6 +117,8 @@
 		<h2 class="quick-title">Quick links</h2>
 		<div class="quick">
 			<a class="btn small" href="/admin/products/new">Add product</a>
+			<a class="btn small" href="/admin/homepage">Edit homepage</a>
+			<a class="btn small" href="/admin/reports">See reports</a>
 			<a class="btn small" href="/admin/settings">Edit store details</a>
 			<a class="btn small" href="/" target="_blank" rel="noopener">View store ↗</a>
 		</div>
@@ -213,6 +218,18 @@
 
 	.strong {
 		font-weight: 600;
+	}
+
+	.ship {
+		margin: 0 0 8px;
+		padding: 12px 14px;
+		border-radius: 10px;
+		background: #fdf0d8;
+		font-weight: 500;
+	}
+
+	.ship a {
+		color: #8a5a00;
 	}
 
 	.quick-title {

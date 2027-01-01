@@ -10,14 +10,11 @@
 	].filter((s) => s.href);
 </script>
 
-<section class="hero" style:--hero-bg="url({heroBg})">
+<section class="hero" style:--hero-bg="url({site.home.hero.image || heroBg})">
 	<div class="content">
-		<h1>Luxury Hair, Perfection</h1>
-		<p>
-			Premium human hair wigs with natural movement, flawless texture, and effortless styling for
-			every occasion.
-		</p>
-		<Button href="#collections">Explore Collection</Button>
+		<h1>{site.home.hero.title}</h1>
+		<p>{site.home.hero.text}</p>
+		<Button href="#collections">{site.home.hero.buttonLabel}</Button>
 	</div>
 
 	<ul class="socials" aria-label="Follow us">

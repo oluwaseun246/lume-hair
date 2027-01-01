@@ -3,22 +3,22 @@
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
 	import type { CatalogItem } from '#lib/data/catalog.ts';
+	import { site } from '#lib/site.ts';
 
-	/** The first 4 hair care products (order set in /admin). */
-	const products = $derived<Product[]>(
-		((page.data.catalog ?? []) as CatalogItem[])
-			.filter((p) => p.category === 'hair-care').slice(0, 4)
-			.map((p) => ({ id: p.id, name: p.name, price: p.price, compareAt: p.compareAt, badge: p.badge, image: p.image, href: `/shop/${p.id}` }))
-	);
+	/** The 4 products chosen in /admin → Homepage; if none are chosen, a sensible default. */
+	const products = $derived.by<Product[]>(() => {
+		const catalog = (page.data.catalog ?? []) as CatalogItem[];
+		const chosen = site.home.hairCare.products.map((id) => catalog.find((p) => p.id === id)).filter((p) => !!p);
+		const list = chosen.length ? chosen : catalog.filter((p) => p.category === 'hair-care');
+		return list.slice(0, 4).map((p) => ({ id: p.id, name: p.name, price: p.price, compareAt: p.compareAt, badge: p.badge, image: p.image, href: `/shop/${p.id}` }));
+	});
 </script>
 
-<!-- NOTE: the Figma copy for this section repeats "Shop by Texture, Looks" and a smartwatch
-     placeholder description; replaced with hair-care copy until final text is provided. -->
 <ProductGridSection
 	id="hair-care"
-	eyebrow="Introduction"
-	title="Hair Care Essentials"
-	description="Everything you need to nourish, protect, and style your hair, with salon-quality care made for every texture."
+	eyebrow={site.home.hairCare.eyebrow}
+	title={site.home.hairCare.title}
+	description={site.home.hairCare.description}
 	descriptionWidth="500px"
 	items={products}
 />

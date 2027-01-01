@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -27,10 +28,10 @@
 </script>
 
 <svelte:head>
-	<title>About Us — Lumé Hair</title>
+	<title>About Us — {site.name}</title>
 	<meta
 		name="description"
-		content="Lumé Hair crafts premium, ethically sourced human hair wigs for natural beauty, comfort and confidence."
+		content="{site.name} crafts premium, ethically sourced human hair wigs for natural beauty, comfort and confidence."
 	/>
 </svelte:head>
 
@@ -38,7 +39,7 @@
 
 <main>
 	<PageHero
-		title="About Lumé"
+		title="About {site.shortName}"
 		description="Luxury human hair, crafted with care for every texture, every occasion and every version of you."
 		image={naturalBeautyBg}
 		position="center 12%"

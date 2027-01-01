@@ -1,8 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { catalog, collections } from '#lib/data/catalog.ts';
+import { collections } from '#lib/data/catalog.ts';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = async ({ params, parent }) => {
+	const { catalog } = await parent();
 	const collection = collections.find((c) => c.id === params.slug);
 	if (!collection) error(404, 'Collection not found');
 

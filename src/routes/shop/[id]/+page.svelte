@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import ProductGridSection from '#lib/components/ProductGridSection.svelte';
@@ -6,7 +7,7 @@
 	import { cart } from '#lib/cart.svelte.ts';
 	import { ui } from '#lib/ui.svelte.ts';
 	import type { CategoryId } from '#lib/data/catalog.ts';
-	import { optionsFor } from '#lib/pricing.ts';
+	import { optionsFor, FREE_SHIPPING_THRESHOLD } from '#lib/pricing.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -37,11 +38,14 @@
 	// Selected choice index per option group; reset when navigating to another product.
 	let selected = $state<number[]>([]);
 	let qty = $state(1);
+	let activeImage = $state(0);
 	$effect.pre(() => {
 		void p.id;
 		selected = groups.map(() => 0);
 		qty = 1;
+		activeImage = 0;
 	});
+	const images = $derived(p.images?.length ? p.images : [p.image]);
 
 	const unitPrice = $derived(
 		p.price + groups.reduce((sum, g, i) => sum + (g.choices[selected[i] ?? 0]?.extra ?? 0), 0)
@@ -72,7 +76,7 @@
 </script>
 
 <svelte:head>
-	<title>{p.name} — Lumé Hair</title>
+	<title>{p.name} — {site.name}</title>
 	<meta name="description" content={details.intro} />
 </svelte:head>
 
@@ -86,8 +90,20 @@
 				{#if p.badge}
 					<span class="badge" class:sale={p.badge === 'Sale'}>{p.badge}</span>
 				{/if}
-				<img src={p.image} alt={p.name} width="351" height="436" />
+				{#if !p.inStock}
+					<span class="badge sold-out">Sold out</span>
+				{/if}
+				<img src={images[activeImage] ?? p.image} alt={p.name} width="351" height="436" />
 			</div>
+			{#if images.length > 1}
+				<div class="thumbs" role="group" aria-label="Product photos">
+					{#each images as src, i (src + i)}
+						<button class:active={i === activeImage} aria-label="Photo {i + 1} of {images.length}" aria-pressed={i === activeImage} onclick={() => (activeImage = i)}>
+							<img {src} alt="" width="72" height="90" loading="lazy" />
+						</button>
+					{/each}
+				</div>
+			{/if}
 		</div>
 
 		<!-- Info -->
@@ -111,7 +127,7 @@
 				{/if}
 			</p>
 
-			<p class="intro">{details.intro}</p>
+			<p class="intro">{p.description || details.intro}</p>
 
 			{#if data.texture}
 				<p class="meta">
@@ -149,8 +165,10 @@
 					<button aria-label="Increase quantity" disabled={qty >= 10} onclick={() => (qty = Math.min(10, qty + 1))}>+</button>
 				</div>
 
-				<button class="add" class:added onclick={addToCart}>
-					{#if added}
+				<button class="add" class:added onclick={addToCart} disabled={!p.inStock}>
+					{#if !p.inStock}
+						Sold out
+					{:else if added}
 						<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
 							<path d="M4 9.5l3.2 3L14 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
 						</svg>
@@ -165,8 +183,8 @@
 			<p class="sr-only" aria-live="polite">{added ? `${p.name} added to cart` : ''}</p>
 
 			<ul class="perks">
-				<li>Free shipping on orders over $150</li>
-				<li>30-day returns on unworn pieces</li>
+				<li>Free shipping on orders over ${FREE_SHIPPING_THRESHOLD}</li>
+				<li>{site.policies.returnDays}-day returns on unworn pieces</li>
 				{#if p.category === 'hair-care'}
 					<li>Sulfate-free, safe for coloured hair</li>
 				{:else}
@@ -201,8 +219,8 @@
 				<details>
 					<summary>Shipping & Returns</summary>
 					<p>
-						Orders ship within 1–2 business days with tracked delivery. Free standard shipping on
-						orders over $150. Unworn pieces with the lace uncut can be returned within 30 days for
+						Orders ship within {site.policies.dispatchDays} business days with tracked delivery. Free standard shipping on
+						orders over ${FREE_SHIPPING_THRESHOLD}. Unworn pieces with the lace uncut can be returned within {site.policies.returnDays} days for
 						a full refund.
 					</p>
 				</details>
@@ -223,6 +241,53 @@
 <Footer />
 
 <style>
+	.thumbs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 12px;
+	}
+
+	.thumbs button {
+		width: 72px;
+		height: 90px;
+		padding: 0;
+		overflow: hidden;
+		border: 2px solid transparent;
+		border-radius: 10px;
+		opacity: 0.7;
+		transition:
+			opacity 0.2s,
+			border-color 0.2s;
+	}
+
+	.thumbs button:hover,
+	.thumbs button.active {
+		opacity: 1;
+	}
+
+	.thumbs button.active {
+		border-color: var(--ink);
+	}
+
+	.thumbs img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.badge.sold-out {
+		left: auto;
+		right: 16px;
+		background: var(--ink);
+		color: var(--white);
+	}
+
+	.add:disabled {
+		cursor: not-allowed;
+		opacity: 0.55;
+	}
+
 	.pdp {
 		display: grid;
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

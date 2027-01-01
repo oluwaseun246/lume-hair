@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -8,20 +9,20 @@
 
 	// Placeholder contact details: replace with the real ones.
 	const channels = [
-		{ label: 'Email', value: 'hello@lumehair.com', href: 'mailto:hello@lumehair.com', note: 'We reply within 24 hours' },
-		{ label: 'Phone / WhatsApp', value: '+1 (555) 014-2290', href: 'tel:+15550142290', note: 'Mon–Fri, 9am – 6pm' },
+		{ label: 'Email', value: site.contact.email, href: `mailto:${site.contact.email}`, note: site.contact.emailNote },
+		{ label: 'Phone / WhatsApp', value: site.contact.phone, href: `tel:${site.contact.phoneDial}`, note: site.contact.phoneNote },
 		{ label: 'Studio', value: 'By appointment only', href: null, note: 'Fittings and consultations' },
-		{ label: 'Instagram', value: '@lumehair', href: 'https://instagram.com', note: 'DMs open for styling questions' }
+		{ label: 'Instagram', value: site.social.instagram.handle, href: site.social.instagram.url, note: 'DMs open for styling questions' }
 	];
 
 	const topics = ['Order & shipping', 'Product advice', 'Returns & exchanges', 'Wholesale & partnerships', 'Something else'];
 
 	const faqs = [
 		{ q: 'How long does delivery take?', a: 'Orders ship within 1–2 business days. Standard delivery takes 3–5 business days, and you will receive a tracking link as soon as your order leaves our studio.' },
-		{ q: 'Can I return a wig?', a: 'Yes. Unworn pieces with the lace uncut and the original packaging can be returned within 30 days for a full refund.' },
+		{ q: 'Can I return a wig?', a: `Yes. Unworn pieces with the lace uncut and the original packaging can be returned within ${site.policies.returnDays} days for a full refund.` },
 		{ q: 'Which texture is right for me?', a: 'Our Collections page has a texture guide comparing volume, upkeep and heat styling. You can also message us a photo of your natural hair for a personal match.' },
 		{ q: 'Can I dye or heat-style my wig?', a: 'All of our hair is 100% human hair and can be coloured and heat-styled. Always use a heat protectant and keep tools under 180°C / 350°F.' },
-		{ q: 'How long will my wig last?', a: 'With proper care, most Lumé pieces last 12 months or more. Each order includes a care guide for its texture.' }
+		{ q: 'How long will my wig last?', a: `With proper care, most ${site.shortName} pieces last 12 months or more. Each order includes a care guide for its texture.` }
 	];
 
 	// ---------- Form ----------
@@ -87,10 +88,10 @@
 </script>
 
 <svelte:head>
-	<title>Contact Us — Lumé Hair</title>
+	<title>Contact Us — {site.name}</title>
 	<meta
 		name="description"
-		content="Questions about an order, a texture or a fitting? Get in touch with the Lumé Hair team."
+		content="Questions about an order, a texture or a fitting? Get in touch with the {site.name} team."
 	/>
 </svelte:head>
 

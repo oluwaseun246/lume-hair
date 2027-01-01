@@ -6,6 +6,7 @@
 	/checkout/success. Without it (test mode): no payment is taken; the order is saved on this device.
 -->
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import logo from '#lib/assets/Logo.svg';
@@ -211,7 +212,7 @@
 </script>
 
 <svelte:head>
-	<title>Checkout — Lumé Hair</title>
+	<title>Checkout — {site.name}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -228,7 +229,7 @@
 		</svg>
 		<span>Back to cart</span>
 	</a>
-	<a class="logo" href="/" aria-label="Lumé Hair — home"><img src={logo} alt="" width="160" height="38" /></a>
+	<a class="logo" href="/" aria-label="{site.name} — home"><img src={logo} alt="" width="160" height="38" /></a>
 	<p class="secure">
 		<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
 			<rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4" />

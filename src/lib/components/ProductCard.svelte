@@ -7,6 +7,8 @@
 		compareAt?: number;
 		/** Small corner label, e.g. "New". */
 		badge?: string;
+		/** false shows a “Sold out” tag. */
+		inStock?: boolean;
 		image: string;
 		href: string;
 		/** Catalogue id; when set, the card shows a wishlist heart. */
@@ -39,7 +41,9 @@
 	{/if}
 	<a class="link" href={product.href}>
 	<div class="media">
-		{#if product.badge}
+		{#if product.inStock === false}
+			<span class="badge sold-out">Sold out</span>
+		{:else if product.badge}
 			<span class="badge" class:sale={product.badge === 'Sale'}>{product.badge}</span>
 		{/if}
 		<img src={product.image} alt={product.name} width="351" height="436" loading="lazy" decoding="async" />
@@ -108,6 +112,11 @@
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		color: var(--text-dark);
+	}
+
+	.badge.sold-out {
+		background: var(--ink);
+		color: var(--white);
 	}
 
 	.badge.sale {

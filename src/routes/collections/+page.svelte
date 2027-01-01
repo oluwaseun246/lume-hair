@@ -1,4 +1,7 @@
 <script lang="ts">
+	import type { CatalogItem } from '#lib/data/catalog.ts';
+	import { page } from '$app/state';
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -6,7 +9,10 @@
 	import CollectionCard from '#lib/components/CollectionCard.svelte';
 	import ImageBanner from '#lib/components/ImageBanner.svelte';
 	import naturalBeautyBg from '#lib/assets/natural_beauty_bg.webp';
-	import { catalog, collections } from '#lib/data/catalog.ts';
+	import { collections } from '#lib/data/catalog.ts';
+
+	/** Live products (from the database, or the demo set): see src/routes/+layout.server.ts. */
+	const catalog = $derived<CatalogItem[]>(page.data.catalog ?? []);
 
 	const countFor = (id: string) => catalog.filter((p) => p.texture === id).length;
 
@@ -23,10 +29,10 @@
 </script>
 
 <svelte:head>
-	<title>Collections — Lumé Hair</title>
+	<title>Collections — {site.name}</title>
 	<meta
 		name="description"
-		content="Explore Lumé Hair collections by texture: straight, body wave, water wave, curly and kinky curly human hair."
+		content="Explore {site.name} collections by texture: straight, body wave, water wave, curly and kinky curly human hair."
 	/>
 </svelte:head>
 

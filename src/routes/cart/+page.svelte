@@ -1,4 +1,7 @@
 <script lang="ts">
+	import type { CatalogItem } from '#lib/data/catalog.ts';
+	import { page } from '$app/state';
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -7,7 +10,9 @@
 	import FreeShippingBar from '#lib/components/cart/FreeShippingBar.svelte';
 	import { money as fmt } from '#lib/components/cart/format.ts';
 	import { cart } from '#lib/cart.svelte.ts';
-	import { catalog } from '#lib/data/catalog.ts';
+
+	/** Live products (from the database, or the demo set): see src/routes/+layout.server.ts. */
+	const catalog = $derived<CatalogItem[]>(page.data.catalog ?? []);
 
 	// Suggestions: bestsellers and new pieces not already in the cart.
 	const suggestions = $derived(
@@ -20,7 +25,7 @@
 </script>
 
 <svelte:head>
-	<title>Your Cart — Lumé Hair</title>
+	<title>Your Cart — {site.name}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

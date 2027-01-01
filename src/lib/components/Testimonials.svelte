@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import SectionHeading from './SectionHeading.svelte';
 	import sarahAvatar from '#lib/assets/sarah_avatar.webp';
 	import michelleAvatar from '#lib/assets/michelle_avatar.webp';
@@ -72,7 +73,7 @@
 		id="testimonials-title"
 		eyebrow="Testimonials"
 		title="What Our Customers Are Saying"
-		description="See why thousands of women trust Lumé Hair for premium wigs, natural beauty, and lasting confidence."
+		description="See why thousands of women trust {site.name} for premium wigs, natural beauty, and lasting confidence."
 		descriptionWidth="540px"
 	/>
 

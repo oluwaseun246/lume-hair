@@ -19,3 +19,16 @@ export async function userFromRequest(request: Request): Promise<User | null> {
 	const { data, error } = await supabase.auth.getUser(token);
 	return error ? null : data.user;
 }
+
+/** True when the request comes from a store admin (see is_admin() in supabase/setup.sql). */
+export async function isAdminRequest(request: Request): Promise<boolean> {
+	const token = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
+	if (!token || !PUBLIC_SUPABASE_URL || !PUBLIC_SUPABASE_PUBLISHABLE_KEY) return false;
+	// Ask the database as this user, so its security rules decide.
+	const asUser = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+		auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+		global: { headers: { Authorization: `Bearer ${token}` } }
+	});
+	const { data, error } = await asUser.rpc('is_admin');
+	return !error && data === true;
+}

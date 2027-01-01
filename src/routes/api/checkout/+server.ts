@@ -5,6 +5,8 @@
  */
 import { json, error } from '@sveltejs/kit';
 import { stripe } from '#lib/server/stripe.ts';
+import { getProducts } from '#lib/server/store.ts';
+import { site } from '#lib/site.ts';
 import { unitPrice, shippingMethods, methodsFor, discountFor, type ShippingMethodId } from '#lib/pricing.ts';
 import type Stripe from 'stripe';
 import type { RequestHandler } from './$types';
@@ -55,7 +57,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	if (!address?.firstName || !address?.address1 || !address?.city || !address?.postalCode)
 		error(400, 'Incomplete shipping address.');
 
-	// Re-price every line from the catalogue.
+	// Re-price every line from the live catalogue.
+	const { products } = await getProducts();
 	let subtotal = 0;
 	const summary: string[] = [];
 	/** Compact copy of each line for the order history (Stripe metadata: 50 keys, 500 chars each). */
@@ -64,8 +67,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	for (const line of lines) {
 		const qty = Number(line.qty);
 		if (!Number.isInteger(qty) || qty < 1 || qty > 10) error(400, 'Invalid quantity.');
-		const priced = unitPrice(String(line.id), line.options ?? {});
-		if (!priced) error(400, 'An item in your cart is no longer available. Please refresh your cart.');
+		const priced = unitPrice(products, String(line.id), line.options ?? {});
+		if (!priced) error(400, 'An item in your cart is sold out or no longer available. Please remove it from your cart.');
 		subtotal += priced.price * qty;
 		const opts = Object.entries(line.options ?? {})
 			.map(([k, v]) => `${k}: ${v}`)
@@ -148,7 +151,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			}
 		],
 		payment_intent_data: {
-			description: `Lumé Hair order ${orderId}`,
+			description: `${site.name} order ${orderId}`,
 			receipt_email: email,
 			shipping: shippingDetails,
 			metadata

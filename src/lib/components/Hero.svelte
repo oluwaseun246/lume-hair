@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import heroBg from '#lib/assets/hero_bg.webp';
 	import Button from './Button.svelte';
 
 	const socials = [
-		{ label: 'FB', name: 'Facebook', href: 'https://facebook.com' },
-		{ label: 'X', name: 'X (Twitter)', href: 'https://x.com' },
-		{ label: 'IN', name: 'Instagram', href: 'https://instagram.com' }
-	];
+		{ label: 'FB', name: 'Facebook', href: site.social.facebook.url },
+		{ label: 'X', name: 'X (Twitter)', href: site.social.x.url },
+		{ label: 'IN', name: 'Instagram', href: site.social.instagram.url }
+	].filter((s) => s.href);
 </script>
 
 <section class="hero" style:--hero-bg="url({heroBg})">

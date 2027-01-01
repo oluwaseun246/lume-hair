@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { shippingMethods, FREE_SHIPPING_THRESHOLD } from '#lib/pricing.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
@@ -23,15 +24,15 @@
 	});
 
 	const returnSteps = [
-		{ title: 'Start your return', text: 'Message us within 30 days of delivery with your order number.' },
+		{ title: 'Start your return', text: `Message us within ${site.policies.returnDays} days of delivery with your order number.` },
 		{ title: 'Pack it up', text: 'Return the item unworn, lace uncut, in its original packaging.' },
 		{ title: 'Get your refund', text: 'We refund to your original payment method within 5–10 business days of receiving it.' }
 	];
 </script>
 
 <svelte:head>
-	<title>Help & Support — Lumé Hair</title>
-	<meta name="description" content="Shipping, returns, wig care and payment help from Lumé Hair." />
+	<title>Help & Support — {site.name}</title>
+	<meta name="description" content="Shipping, returns, wig care and payment help from {site.name}." />
 </svelte:head>
 
 <Header />
@@ -59,7 +60,7 @@
 	</section>
 
 	<section class="block" id="shipping" aria-labelledby="shipping-title">
-		<SectionHeading id="shipping-title" align="left" eyebrow="Delivery" title="Shipping" description="Orders ship from our studio within 1–2 business days with full tracking." descriptionWidth="520px" />
+		<SectionHeading id="shipping-title" align="left" eyebrow="Delivery" title="Shipping" description="Orders ship from our studio within {site.policies.dispatchDays} business days with full tracking." descriptionWidth="520px" />
 		<div class="table-wrap">
 			<table>
 				<thead>
@@ -75,7 +76,7 @@
 	</section>
 
 	<section class="block alt" id="returns" aria-labelledby="returns-title">
-		<SectionHeading id="returns-title" align="left" eyebrow="30-Day Returns" title="Returns & Exchanges" description="Changed your mind? Unworn pieces can be returned within 30 days for a full refund." descriptionWidth="520px" />
+		<SectionHeading id="returns-title" align="left" eyebrow="{site.policies.returnDays}-Day Returns" title="Returns & Exchanges" description="Changed your mind? Unworn pieces can be returned within {site.policies.returnDays} days for a full refund." descriptionWidth="520px" />
 		<ol class="steps">
 			{#each returnSteps as s, i (s.title)}
 				<li>

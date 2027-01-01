@@ -3,6 +3,7 @@
 	Live results as you type; Enter goes to the full results on /shop?q=…
 -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { ui } from '#lib/ui.svelte.ts';
 	import { searchCatalog, searchCollections, collections, categories } from '#lib/data/catalog.ts';
@@ -15,7 +16,7 @@
 	const popular = ['Body wave', 'Glueless', 'Curly', 'HD lace', 'Bundles', 'Argan oil'];
 
 	const q = $derived(query.trim());
-	const products = $derived(q ? searchCatalog(q) : []);
+	const products = $derived(q ? searchCatalog(q, page.data.catalog ?? []) : []);
 	const matchedCollections = $derived(searchCollections(q));
 
 	$effect(() => {

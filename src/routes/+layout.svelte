@@ -10,9 +10,14 @@
 	import { account } from '#lib/account.svelte.ts';
 	import { orders } from '#lib/orders.svelte.ts';
 	import { ui } from '#lib/ui.svelte.ts';
+	import { applySettings } from '#lib/site.ts';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
+
+	// Store details saved in /admin → Settings, applied before any page renders (also during SSR).
+	// svelte-ignore state_referenced_locally
+	applySettings(data.settings);
 
 	// Saved cart / account live in localStorage, so restore them once in the browser.
 	onMount(() => {

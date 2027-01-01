@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import FeaturedCollection from '#lib/components/FeaturedCollection.svelte';
@@ -13,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>Lumé Hair — Crafted for Confidence</title>
+	<title>{site.name} — {site.tagline}</title>
 	<meta
 		name="description"
 		content="Premium human hair wigs with natural movement, flawless texture, and effortless styling for every occasion."

@@ -1,5 +1,6 @@
 <!-- Site-wide error page (404 and others), keeping the header and footer. -->
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { page } from '$app/state';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
@@ -11,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>{notFound ? 'Page Not Found' : 'Something Went Wrong'} — Lumé Hair</title>
+	<title>{notFound ? 'Page Not Found' : 'Something Went Wrong'} — {site.name}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

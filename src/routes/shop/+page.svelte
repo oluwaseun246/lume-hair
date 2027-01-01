@@ -3,6 +3,7 @@
 	so header links, shared links and the back button all restore the same view.
 -->
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Header from '#lib/components/Header.svelte';
@@ -12,7 +13,7 @@
 	import Button from '#lib/components/Button.svelte';
 	import ShopFilters from '#lib/components/shop/ShopFilters.svelte';
 	import {
-		catalog,
+
 		searchCatalog,
 		categories,
 		textures,
@@ -23,6 +24,9 @@
 		type PriceRangeId,
 		type SortId
 	} from '#lib/data/catalog.ts';
+
+	/** Live products (from the database, or the demo set): see src/routes/+layout.server.ts. */
+	const catalog = $derived<CatalogItem[]>(page.data.catalog ?? []);
 
 	const intros: Record<string, string> = {
 		all: 'Premium human hair wigs, bundles and care, crafted for natural movement and everyday confidence.',
@@ -140,7 +144,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} — Lumé Hair</title>
+	<title>{title} — {site.name}</title>
 	<meta name="description" content={intros[category?.id ?? 'all']} />
 </svelte:head>
 
@@ -245,7 +249,7 @@
 				<span>Tracked delivery, discreetly packaged.</span>
 			</li>
 			<li>
-				<strong>30-Day Returns</strong>
+				<strong>{site.policies.returnDays}-Day Returns</strong>
 				<span>Unworn pieces with the lace uncut can be returned for a full refund.</span>
 			</li>
 		</ul>

@@ -3,7 +3,7 @@
  * Used by the browser for display AND by the server (/api/checkout) to compute what Stripe charges,
  * so a tampered cart can never change the amount. Placeholder values: set real prices here.
  */
-import { catalog, type CategoryId, type CatalogItem } from './data/catalog.ts';
+import type { CategoryId, CatalogItem } from './data/catalog.ts';
 
 // ---------- Product options ----------
 
@@ -30,10 +30,14 @@ export const optionsFor: Record<CategoryId, OptionGroup[]> = {
 	'hair-care': []
 };
 
-/** Unit price for a product with the given option labels, or null if the id/options are invalid. */
-export function unitPrice(id: string, options: Record<string, string>): { item: CatalogItem; price: number } | null {
-	const item = catalog.find((p) => p.id === id);
-	if (!item) return null;
+/** Unit price for a product with the given option labels, or null if the id/options are invalid or it's sold out. */
+export function unitPrice(
+	products: CatalogItem[],
+	id: string,
+	options: Record<string, string>
+): { item: CatalogItem; price: number } | null {
+	const item = products.find((p) => p.id === id);
+	if (!item || !item.inStock) return null;
 	let price = item.price;
 	const groups = optionsFor[item.category];
 	if (Object.keys(options).length !== groups.length) return null;

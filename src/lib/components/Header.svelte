@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import logo from '#lib/assets/Logo.svg';
 	import userIcon from '#lib/assets/user_icon.svg';
 	import searchIcon from '#lib/assets/search_icon.svg';
@@ -106,7 +107,7 @@
 		</ul>
 	</nav>
 
-	<a class="logo" href="/" aria-label="Lumé Hair — home">
+	<a class="logo" href="/" aria-label="{site.name} — home">
 		<img src={logo} alt="" width="183" height="44" />
 	</a>
 

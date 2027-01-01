@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { page } from '$app/state';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
@@ -17,8 +18,8 @@
 </script>
 
 <svelte:head>
-	<title>Journal — Lumé Hair</title>
-	<meta name="description" content="Hair care guides, styling inspiration and wig advice from the Lumé Hair team." />
+	<title>Journal — {site.name}</title>
+	<meta name="description" content="Hair care guides, styling inspiration and wig advice from the {site.name} team." />
 </svelte:head>
 
 <Header />

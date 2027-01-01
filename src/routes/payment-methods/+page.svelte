@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import LegalPage from '#lib/components/LegalPage.svelte';
 
 	// Matches Stripe Checkout. If you switch payment methods on or off in the Stripe Dashboard
@@ -19,14 +20,14 @@
 			id: 'instalments',
 			heading: 'Pay in Instalments',
 			paragraphs: [
-				'Where a pay-later option such as Klarna is offered at checkout, you can spread the cost of your order. Approval and any fees are set by the provider, not by Lumé Hair.'
+				`Where a pay-later option such as Klarna is offered at checkout, you can spread the cost of your order. Approval and any fees are set by the provider, not by ${site.name}.`
 			]
 		},
 		{
 			id: 'security',
 			heading: 'Secure Checkout',
 			paragraphs: [
-				'Payments are processed by Stripe, which is certified to the highest level of payment security (PCI DSS Level 1). Your card details go straight to Stripe over an encrypted connection; Lumé Hair never sees or stores your full card number.'
+				`Payments are processed by Stripe, which is certified to the highest level of payment security (PCI DSS Level 1). Your card details go straight to Stripe over an encrypted connection; ${site.name} never sees or stores your full card number.`
 			]
 		},
 		{

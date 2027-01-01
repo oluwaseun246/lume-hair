@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { articles } from '#lib/data/journal.ts';
-import { catalog } from '#lib/data/catalog.ts';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = async ({ params, parent }) => {
+	const { catalog } = await parent();
 	const article = articles.find((a) => a.slug === params.slug);
 	if (!article) error(404, 'Article not found');
 

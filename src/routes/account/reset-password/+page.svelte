@@ -3,6 +3,7 @@
 	(PASSWORD_RECOVERY), then they choose a new password here.
 -->
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { goto } from '$app/navigation';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
@@ -34,7 +35,7 @@
 </script>
 
 <svelte:head>
-	<title>Choose a New Password — Lumé Hair</title>
+	<title>Choose a New Password — {site.name}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

@@ -3,6 +3,8 @@
 	Accounts are real when Supabase is configured, demo (this browser only) otherwise: see #lib/account.svelte.ts.
 -->
 <script lang="ts">
+	import type { CatalogItem } from '#lib/data/catalog.ts';
+	import { site } from '#lib/site.ts';
 	import { page } from '$app/state';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
@@ -11,13 +13,21 @@
 	import { account, authEnabled } from '#lib/account.svelte.ts';
 	import { cart } from '#lib/cart.svelte.ts';
 	import { ui } from '#lib/ui.svelte.ts';
-	import { catalog } from '#lib/data/catalog.ts';
 	import { orders } from '#lib/orders.svelte.ts';
 	import { money } from '#lib/components/cart/format.ts';
+	import { admin } from '#lib/admin.svelte.ts';
+
+	/** Live products (from the database, or the demo set): see src/routes/+layout.server.ts. */
+	const catalog = $derived<CatalogItem[]>(page.data.catalog ?? []);
 
 	// Signed-out visitors get the sign-in modal straight away.
 	$effect(() => {
 		if (account.ready && !account.user) ui.openAuth();
+	});
+
+	// Store owners get a shortcut to the admin panel.
+	$effect(() => {
+		if (authEnabled && account.user) admin.check(account.user.email);
 	});
 
 	// ---------- Dashboard ----------
@@ -98,7 +108,7 @@
 </script>
 
 <svelte:head>
-	<title>{account.user ? 'My Account' : 'Sign In'} — Lumé Hair</title>
+	<title>{account.user ? 'My Account' : 'Sign In'} — {site.name}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -134,7 +144,10 @@
 						Hello, {firstName}
 					</h1>
 				</div>
-				<button class="signout" onclick={() => account.signOut()}>Sign out</button>
+				<div class="head-actions">
+					{#if admin.status === 'admin'}<a class="signout admin-link" href="/admin">Store admin</a>{/if}
+					<button class="signout" onclick={() => account.signOut()}>Sign out</button>
+				</div>
 			</header>
 
 			<div class="dash-layout">
@@ -458,6 +471,18 @@
 
 	.signout:hover {
 		border-color: var(--text-dark);
+	}
+
+	.head-actions {
+		display: flex;
+		gap: 10px;
+	}
+
+	.admin-link {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--white);
+		text-decoration: none;
 	}
 
 	.dash-layout {

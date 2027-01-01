@@ -1,17 +1,15 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
-	import brazilianImg from '#lib/assets/brazilian_img.webp';
-	import waterWaveImg from '#lib/assets/wave_mg.webp';
-	import gluelessImg from '#lib/assets/glueless_mg.webp';
-	import gingerImg from '#lib/assets/lace_mg.webp';
+	import type { CatalogItem } from '#lib/data/catalog.ts';
 
-	const products: Product[] = [
-		{ name: 'Brazilian Body Wave 24"', price: 189, image: brazilianImg, href: '/shop/brazilian-body-wave' },
-		{ name: 'Water Wave HD Lace', price: 145, image: waterWaveImg, href: '/shop/water-wave-hd-lace' },
-		{ name: 'Glueless Body Wave Wig', price: 338, image: gluelessImg, href: '/shop/glueless-body-wave' },
-		{ name: 'Ginger Straight Lace Wig', price: 272, image: gingerImg, href: '/shop/ginger-straight-lace' }
-	];
+	/** Products marked “Featured on homepage” in /admin (up to 4). */
+	const products = $derived<Product[]>(
+		((page.data.catalog ?? []) as CatalogItem[])
+			.filter((p) => p.featured).slice(0, 4)
+			.map((p) => ({ id: p.id, name: p.name, price: p.price, compareAt: p.compareAt, badge: p.badge, image: p.image, href: `/shop/${p.id}` }))
+	);
 </script>
 
 <ProductGridSection

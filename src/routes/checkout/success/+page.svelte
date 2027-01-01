@@ -1,5 +1,6 @@
 <!-- Order confirmation: /checkout/success?order=LH-12345 (also used as the order detail page). -->
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { page } from '$app/state';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
@@ -44,7 +45,7 @@
 </script>
 
 <svelte:head>
-	<title>{order ? `Order ${order.id}` : 'Order'} — Lumé Hair</title>
+	<title>{order ? `Order ${order.id}` : 'Order'} — {site.name}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

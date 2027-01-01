@@ -1,8 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { catalog, collections, categories, textures } from '#lib/data/catalog.ts';
+import { collections, categories, textures } from '#lib/data/catalog.ts';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = async ({ params, parent }) => {
+	const { catalog } = await parent();
 	const product = catalog.find((p) => p.id === params.id);
 	if (!product) error(404, 'Product not found');
 

@@ -3,6 +3,7 @@
 	Real accounts when Supabase is configured; demo accounts in this browser otherwise (see #lib/account.svelte.ts).
 -->
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import { tick } from 'svelte';
 	import heroBg from '#lib/assets/hero_bg.webp';
 	import Button from './Button.svelte';
@@ -254,7 +255,7 @@
 
 			<p class="switch">
 				{#if mode === 'signin'}
-					New to Lumé? <button onclick={() => switchMode('register')}>Create an account</button>
+					New to {site.shortName}? <button onclick={() => switchMode('register')}>Create an account</button>
 				{:else if mode === 'register'}
 					Already have an account? <button onclick={() => switchMode('signin')}>Sign in</button>
 				{:else}

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import type { CatalogItem } from '#lib/data/catalog.ts';
+	import { page } from '$app/state';
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -6,8 +9,10 @@
 	import ProductCard from '#lib/components/ProductCard.svelte';
 	import CollectionCard from '#lib/components/CollectionCard.svelte';
 	import Button from '#lib/components/Button.svelte';
-	import { catalog } from '#lib/data/catalog.ts';
 	import type { PageProps } from './$types';
+
+	/** Live products (from the database, or the demo set): see src/routes/+layout.server.ts. */
+	const catalog = $derived<CatalogItem[]>(page.data.catalog ?? []);
 
 	let { data }: PageProps = $props();
 	const c = $derived(data.collection);
@@ -16,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>{c.name} Collection — Lumé Hair</title>
+	<title>{c.name} Collection — {site.name}</title>
 	<meta name="description" content={c.description} />
 </svelte:head>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import logo from '#lib/assets/Logo.svg';
 	import { submitForm } from '#lib/forms.ts';
 
@@ -11,10 +12,10 @@
 	];
 
 	const socials = [
-		{ label: 'Instagram', href: 'https://instagram.com' },
-		{ label: 'X / Twitter', href: 'https://x.com' },
-		{ label: 'Tiktok', href: 'https://tiktok.com' }
-	];
+		{ label: 'Instagram', href: site.social.instagram.url },
+		{ label: 'X / Twitter', href: site.social.x.url },
+		{ label: 'Tiktok', href: site.social.tiktok.url }
+	].filter((s) => s.href);
 
 	const legal = [
 		{ label: 'Terms & Conditions', href: '/terms' },
@@ -108,11 +109,11 @@
 		{#each legal as link (link.label)}
 			<a href={link.href}>{link.label}</a>
 		{/each}
-		<p>© {year} Lumé Hair. All rights reserved.</p>
+		<p>© {year} {site.name}. All rights reserved.</p>
 	</div>
 
 	<div class="brand">
-		<a href="/" aria-label="Lumé Hair — back to top">
+		<a href="/" aria-label="{site.name} — back to top">
 			<img src={logo} alt="" width="183" height="44" loading="lazy" />
 		</a>
 	</div>

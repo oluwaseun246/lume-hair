@@ -1,17 +1,15 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
-	import arganOilImg from '#lib/assets/argan_oil_img.webp';
-	import shampooImg from '#lib/assets/shampoo_img.webp';
-	import heatGuardImg from '#lib/assets/heat_guard_img.webp';
-	import edgeImg from '#lib/assets/edge_img.webp';
+	import type { CatalogItem } from '#lib/data/catalog.ts';
 
-	const products: Product[] = [
-		{ name: 'Lumé Hair Argan Oil Elixir', price: 28, image: arganOilImg, href: '/shop/argan-oil-elixir' },
-		{ name: 'Lumé Hair Moisturizing Shampoo', price: 22, image: shampooImg, href: '/shop/moisturizing-shampoo' },
-		{ name: 'Lumé Hair Heat Guard Spray', price: 18, image: heatGuardImg, href: '/shop/heat-guard-spray' },
-		{ name: 'Lumé Hair Grow Edge Stimulator', price: 32, image: edgeImg, href: '/shop/grow-edge-stimulator' }
-	];
+	/** The first 4 hair care products (order set in /admin). */
+	const products = $derived<Product[]>(
+		((page.data.catalog ?? []) as CatalogItem[])
+			.filter((p) => p.category === 'hair-care').slice(0, 4)
+			.map((p) => ({ id: p.id, name: p.name, price: p.price, compareAt: p.compareAt, badge: p.badge, image: p.image, href: `/shop/${p.id}` }))
+	);
 </script>
 
 <!-- NOTE: the Figma copy for this section repeats "Shop by Texture, Looks" and a smartwatch

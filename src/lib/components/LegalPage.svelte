@@ -3,6 +3,7 @@
 	Used by Terms, Privacy and Payment Methods.
 -->
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import Header from './Header.svelte';
 	import Footer from './Footer.svelte';
 	import PageHero from './PageHero.svelte';
@@ -14,7 +15,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} — Lumé Hair</title>
+	<title>{title} — {site.name}</title>
 	<meta name="description" content={intro} />
 </svelte:head>
 

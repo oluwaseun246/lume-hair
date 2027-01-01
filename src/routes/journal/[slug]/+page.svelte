@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import ArticleCard from '#lib/components/ArticleCard.svelte';
@@ -28,7 +29,7 @@
 </script>
 
 <svelte:head>
-	<title>{a.title} — Lumé Journal</title>
+	<title>{a.title} — {site.shortName} Journal</title>
 	<meta name="description" content={a.excerpt} />
 </svelte:head>
 
@@ -47,7 +48,7 @@
 			<h1>{a.title}</h1>
 			<p class="excerpt">{a.excerpt}</p>
 			<div class="meta">
-				<span>By the Lumé Team</span>
+				<span>By the {site.shortName} Team</span>
 				<span aria-hidden="true">·</span>
 				<time datetime={a.date}>{formatDate(a.date)}</time>
 				<span aria-hidden="true">·</span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { site } from '#lib/site.ts';
 	import LegalPage from '#lib/components/LegalPage.svelte';
 
 	// Describes how this website actually handles data (Supabase, Stripe, Google, Netlify).
@@ -8,7 +9,7 @@
 			id: 'introduction',
 			heading: 'Introduction',
 			paragraphs: [
-				'Your privacy matters to us. This policy explains what personal information Lumé Hair collects when you use this website, why we collect it, who helps us process it and how you can control it.'
+				`Your privacy matters to us. This policy explains what personal information ${site.name} collects when you use this website, why we collect it, who helps us process it and how you can control it.`
 			]
 		},
 		{

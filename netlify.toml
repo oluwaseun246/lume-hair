@@ -1,3 +1,12 @@
 [build]
   command = "bun run build"
   publish = "build"
+# Same security headers for static files (pages rendered by the app get them from src/hooks.server.ts).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Content-Type-Options = "nosniff"

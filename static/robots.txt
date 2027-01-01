@@ -1,3 +1,9 @@
-# allow crawling everything by default
+# Crawl the storefront; skip private and transactional pages.
 User-agent: *
-Disallow:
+Disallow: /checkout
+Disallow: /account
+Disallow: /cart
+Disallow: /api/
+
+# Add once the live domain is known:
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml

@@ -7,10 +7,10 @@
 	import gingerImg from '#lib/assets/lace_mg.svg';
 
 	const products: Product[] = [
-		{ name: 'Brazilian Body Wave 24"', price: 189, image: brazilianImg, href: '#brazilian-body-wave' },
-		{ name: 'Water Wave HD Lace', price: 145, image: waterWaveImg, href: '#water-wave-hd-lace' },
-		{ name: 'Glueless Body Wave Wig', price: 338, image: gluelessImg, href: '#glueless-body-wave' },
-		{ name: 'Ginger Straight Lace Wig', price: 272, image: gingerImg, href: '#ginger-straight-lace' }
+		{ name: 'Brazilian Body Wave 24"', price: 189, image: brazilianImg, href: '/shop/brazilian-body-wave' },
+		{ name: 'Water Wave HD Lace', price: 145, image: waterWaveImg, href: '/shop/water-wave-hd-lace' },
+		{ name: 'Glueless Body Wave Wig', price: 338, image: gluelessImg, href: '/shop/glueless-body-wave' },
+		{ name: 'Ginger Straight Lace Wig', price: 272, image: gingerImg, href: '/shop/ginger-straight-lace' }
 	];
 </script>
 

@@ -94,3 +94,8 @@ button {
 	white-space: nowrap;
 	border: 0;
 }
+
+/* Lock page scroll while a modal (cart drawer, search, filters) is open. */
+html:has(dialog[open]) {
+	overflow: hidden;
+}

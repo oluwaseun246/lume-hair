@@ -3,32 +3,41 @@
 	import userIcon from '#lib/assets/user_icon.svg';
 	import searchIcon from '#lib/assets/search_icon.svg';
 	import cartIcon from '#lib/assets/cart_icon.svg';
+	import { cart } from '#lib/cart.svelte.ts';
+	import { account } from '#lib/account.svelte.ts';
+	import { ui } from '#lib/ui.svelte.ts';
+
+	/** Always show the solid bar, for pages without a dark hero under the header. */
+	let { solid = false }: { solid?: boolean } = $props();
 
 	type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 
 	const nav: NavItem[] = [
 		{
 			label: 'Shop',
-			href: '#shop',
+			href: '/shop',
 			children: [
-				{ label: 'Wigs', href: '#wigs' },
-				{ label: 'Bundles', href: '#bundles' },
-				{ label: 'Closures & Frontals', href: '#closures' },
-				{ label: 'Accessories', href: '#accessories' }
+				{ label: 'Shop All', href: '/shop' },
+				{ label: 'Wigs', href: '/shop?category=wigs' },
+				{ label: 'Bundles', href: '/shop?category=bundles' },
+				{ label: 'Closures & Frontals', href: '/shop?category=closures' },
+				{ label: 'Hair Care', href: '/shop?category=hair-care' }
 			]
 		},
 		{
 			label: 'Collections',
-			href: '#collections',
+			href: '/collections',
 			children: [
-				{ label: 'Curly', href: '#curly' },
-				{ label: 'Body Wave', href: '#body-wave' },
-				{ label: 'Straight', href: '#straight' },
-				{ label: 'Bob', href: '#bob' }
+				{ label: 'All Collections', href: '/collections' },
+				{ label: 'Straight', href: '/collections/straight' },
+				{ label: 'Body Wave', href: '/collections/body-wave' },
+				{ label: 'Water Wave', href: '/collections/water-wave' },
+				{ label: 'Curly', href: '/collections/curly' },
+				{ label: 'Kinky Curly', href: '/collections/kinky-curly' }
 			]
 		},
-		{ label: 'About', href: '#about' },
-		{ label: 'Contact', href: '#contact' }
+		{ label: 'About', href: '/about' },
+		{ label: 'Contact', href: '/contact' }
 	];
 
 	let openMenu = $state<string | null>(null);
@@ -56,7 +65,7 @@
 	onkeydown={(e) => e.key === 'Escape' && close()}
 />
 
-<header class="header" class:scrolled={scrolled || mobileOpen}>
+<header class="header" class:scrolled={solid || scrolled || mobileOpen}>
 	<button
 		class="burger"
 		aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
@@ -102,9 +111,41 @@
 	</a>
 
 	<div class="actions">
-		<a href="#account" aria-label="Account"><img src={userIcon} alt="" width="26" height="26" /></a>
-		<button aria-label="Search"><img src={searchIcon} alt="" width="26" height="26" /></button>
-		<a href="#cart" aria-label="Cart"><img src={cartIcon} alt="" width="26" height="26" /></a>
+		<a
+			class="account"
+			href="/account"
+			aria-label={account.user ? `Account, signed in as ${account.user.name}` : 'Sign in'}
+			aria-haspopup={account.user ? undefined : 'dialog'}
+			onclick={(e) => {
+				// Signed out: open the sign-in modal instead of leaving the page.
+				if (!account.user) {
+					e.preventDefault();
+					ui.openAuth();
+				}
+			}}
+		>
+			<img src={userIcon} alt="" width="26" height="26" />
+			{#if account.user}<span class="signed-in" aria-hidden="true"></span>{/if}
+		</a>
+		<button aria-label="Search" aria-haspopup="dialog" onclick={() => ui.openSearch()}>
+			<img src={searchIcon} alt="" width="26" height="26" />
+		</button>
+		<!-- Link fallback to /cart; with JS it opens the drawer instead. -->
+		<a
+			class="cart"
+			href="/cart"
+			aria-haspopup="dialog"
+			aria-label={cart.count ? `Cart, ${cart.count} items` : 'Cart'}
+			onclick={(e) => {
+				e.preventDefault();
+				ui.openCart();
+			}}
+		>
+			<img src={cartIcon} alt="" width="26" height="26" />
+			{#if cart.count}
+				<span class="cart-count" aria-hidden="true">{cart.count > 99 ? '99+' : cart.count}</span>
+			{/if}
+		</a>
 	</div>
 </header>
 
@@ -238,6 +279,46 @@
 	.actions a:hover,
 	.actions button:hover {
 		opacity: 0.75;
+	}
+
+	.cart,
+	.account {
+		position: relative;
+	}
+
+	.signed-in {
+		position: absolute;
+		right: -2px;
+		bottom: 0;
+		width: 9px;
+		height: 9px;
+		border: 2px solid var(--plum);
+		border-radius: 50%;
+		background: var(--lime);
+	}
+
+	.cart-count {
+		position: absolute;
+		top: -6px;
+		right: -8px;
+		display: grid;
+		place-items: center;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		border-radius: 999px;
+		background: var(--lime);
+		color: var(--ink);
+		font-family: var(--font-ui);
+		font-size: 11px;
+		font-weight: 600;
+		animation: pop 0.3s var(--ease-out);
+	}
+
+	@keyframes pop {
+		from {
+			transform: scale(0.4);
+		}
 	}
 
 	.burger {

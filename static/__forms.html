@@ -1,0 +1,27 @@
+<!doctype html>
+<!--
+	Netlify Forms registration. Netlify only detects forms in static HTML at deploy time,
+	so the real Svelte forms post to this file's path (see src/lib/forms.ts).
+	Field names here must match what the site sends. Not linked anywhere.
+-->
+<html lang="en">
+	<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Forms</title></head>
+	<body>
+		<form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+			<input name="bot-field" />
+			<input name="name" />
+			<input name="email" type="email" />
+			<input name="topic" />
+			<input name="order" />
+			<textarea name="message"></textarea>
+		</form>
+		<form name="newsletter" data-netlify="true" netlify-honeypot="bot-field" hidden>
+			<input name="bot-field" />
+			<input name="email" type="email" />
+		</form>
+		<form name="checkout-newsletter" data-netlify="true" netlify-honeypot="bot-field" hidden>
+			<input name="bot-field" />
+			<input name="email" type="email" />
+		</form>
+	</body>
+</html>

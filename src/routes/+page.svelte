@@ -32,7 +32,7 @@
 		title="Experience Premium Wigs Like Never Before"
 		description="Everything you need from luxury wigs, designed for comfort, confidence, natural beauty, and effortless styling."
 		ctaLabel="Shop Now"
-		ctaHref="#shop"
+		ctaHref="/shop"
 	/>
 	<AboutSection />
 	<ShopByCollection />
@@ -45,7 +45,7 @@
 		title="Embrace Your Natural Beauty With Lumé"
 		description="Experience premium textured wigs crafted for volume, comfort, and confidence that lasts every day."
 		ctaLabel="Shop Collection"
-		ctaHref="#collections"
+		ctaHref="/collections"
 	/>
 	<HairCareSection />
 	<Testimonials />

@@ -1,10 +1,12 @@
 <script lang="ts">
 	import logo from '#lib/assets/Logo.svg';
+	import { submitForm } from '#lib/forms.ts';
 
 	const menu = [
-		{ label: 'About', href: '#about' },
-		{ label: 'Journal', href: '#journal' },
-		{ label: 'Support', href: '#support' },
+		{ label: 'About', href: '/about' },
+		{ label: 'Contact', href: '/contact' },
+		{ label: 'Journal', href: '/journal' },
+		{ label: 'Support', href: '/support' },
 		{ label: '404', href: '/404' }
 	];
 
@@ -15,9 +17,9 @@
 	];
 
 	const legal = [
-		{ label: 'Terms & Conditions', href: '#terms' },
-		{ label: 'Privacy Policy', href: '#privacy' },
-		{ label: 'Payment Methods', href: '#payment-methods' }
+		{ label: 'Terms & Conditions', href: '/terms' },
+		{ label: 'Privacy Policy', href: '/privacy' },
+		{ label: 'Payment Methods', href: '/payment-methods' }
 	];
 
 	const year = new Date().getFullYear();
@@ -25,11 +27,22 @@
 	let email = $state('');
 	let agreed = $state(false);
 	let subscribed = $state(false);
+	let subscribing = $state(false);
+	let subscribeError = $state('');
 
-	function subscribe(e: SubmitEvent) {
+	// Netlify Forms collects sign-ups; export them to the email tool (Mailchimp, Klaviyo…) or connect it later.
+	async function subscribe(e: SubmitEvent) {
 		e.preventDefault();
-		// TODO: connect to the newsletter provider (Mailchimp, Klaviyo, etc.).
-		subscribed = true;
+		subscribing = true;
+		subscribeError = '';
+		try {
+			await submitForm('newsletter', { email: email.trim() });
+			subscribed = true;
+		} catch {
+			subscribeError = 'Something went wrong. Please try again.';
+		} finally {
+			subscribing = false;
+		}
 	}
 </script>
 
@@ -75,7 +88,7 @@
 							required
 							bind:value={email}
 						/>
-						<button type="submit" aria-label="Subscribe">
+						<button type="submit" aria-label="Subscribe" disabled={subscribing}>
 							<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
 								<path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
 							</svg>
@@ -83,8 +96,9 @@
 					</div>
 					<label class="consent">
 						<input type="checkbox" required bind:checked={agreed} />
-						<span>By subscribing you agree to the <a href="#privacy">Privacy Policy</a></span>
+						<span>By subscribing you agree to the <a href="/privacy">Privacy Policy</a></span>
 					</label>
+					{#if subscribeError}<p class="thanks" role="alert">{subscribeError}</p>{/if}
 				</form>
 			{/if}
 		</div>

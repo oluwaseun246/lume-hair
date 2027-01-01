@@ -7,10 +7,10 @@
 	import curlyImg from '#lib/assets/curly_img.svg';
 
 	const collections: Product[] = [
-		{ name: 'Straight Hair', image: straightImg, href: '#straight' },
-		{ name: 'Weave Hair', image: weaveImg, href: '#weave' },
-		{ name: 'Kinky Curly', image: kinkyImg, href: '#kinky-curly' },
-		{ name: 'Curly Hair', image: curlyImg, href: '#curly' }
+		{ name: 'Straight Hair', image: straightImg, href: '/collections/straight' },
+		{ name: 'Weave Hair', image: weaveImg, href: '/shop?category=bundles' },
+		{ name: 'Kinky Curly', image: kinkyImg, href: '/collections/kinky-curly' },
+		{ name: 'Curly Hair', image: curlyImg, href: '/collections/curly' }
 	];
 </script>
 
@@ -22,5 +22,5 @@
 	descriptionWidth="520px"
 	items={collections}
 	ctaLabel="View All"
-	ctaHref="#shop-all"
+	ctaHref="/collections"
 />

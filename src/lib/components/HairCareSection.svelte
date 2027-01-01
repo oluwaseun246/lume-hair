@@ -7,10 +7,10 @@
 	import edgeImg from '#lib/assets/edge_img.svg';
 
 	const products: Product[] = [
-		{ name: 'Lumé Hair Argan Oil Elixir', price: 28, image: arganOilImg, href: '#argan-oil-elixir' },
-		{ name: 'Lumé Hair Moisturizing Shampoo', price: 22, image: shampooImg, href: '#moisturizing-shampoo' },
-		{ name: 'Lumé Hair Heat Guard Spray', price: 18, image: heatGuardImg, href: '#heat-guard-spray' },
-		{ name: 'Lumé Hair Grow Edge Stimulator', price: 32, image: edgeImg, href: '#grow-edge-stimulator' }
+		{ name: 'Lumé Hair Argan Oil Elixir', price: 28, image: arganOilImg, href: '/shop/argan-oil-elixir' },
+		{ name: 'Lumé Hair Moisturizing Shampoo', price: 22, image: shampooImg, href: '/shop/moisturizing-shampoo' },
+		{ name: 'Lumé Hair Heat Guard Spray', price: 18, image: heatGuardImg, href: '/shop/heat-guard-spray' },
+		{ name: 'Lumé Hair Grow Edge Stimulator', price: 32, image: edgeImg, href: '/shop/grow-edge-stimulator' }
 	];
 </script>
 

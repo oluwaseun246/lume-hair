@@ -42,8 +42,30 @@ export type Order = {
 const KEY = 'lume-orders';
 
 class Orders {
+	/** Orders placed on this device (includes test-mode orders and ones still awaiting payment). */
 	list = $state<Order[]>([]);
+	/** The signed-in customer's paid orders from Stripe, on any device. */
+	remote = $state<Order[]>([]);
 	ready = $state(false);
+	/** True while the account's order history is being fetched. */
+	syncing = $state(false);
+
+	/** Fetch the signed-in customer's order history (see /api/orders). */
+	async sync(accessToken: string | null) {
+		if (!accessToken) {
+			this.remote = [];
+			return;
+		}
+		this.syncing = true;
+		try {
+			const res = await fetch('/api/orders', { headers: { authorization: `Bearer ${accessToken}` } });
+			if (res.ok) this.remote = (await res.json()).orders ?? [];
+		} catch {
+			// Offline: keep what we have.
+		} finally {
+			this.syncing = false;
+		}
+	}
 
 	load() {
 		if (this.ready) return;
@@ -72,7 +94,7 @@ class Orders {
 
 	/** Payment confirmed (shown to the shopper; the webhook is the authoritative record). */
 	markPaid(id: string, paymentIntentId?: string) {
-		const o = this.find(id);
+		const o = this.list.find((x) => x.id === id);
 		if (!o || o.status !== 'Awaiting payment') return;
 		o.status = 'Processing';
 		if (paymentIntentId) o.paymentIntentId = paymentIntentId;
@@ -92,13 +114,22 @@ class Orders {
 		}
 	}
 
+	/** The Stripe copy of a paid order wins over the local one. */
 	find(id: string) {
-		return this.list.find((o) => o.id === id);
+		return this.remote.find((o) => o.id === id) ?? this.list.find((o) => o.id === id);
 	}
 
-	/** Orders for an email (the signed-in user's). */
+	/** The signed-in customer's orders: their history from Stripe plus any placed on this device. Newest first. */
 	forEmail(email: string) {
-		return this.list.filter((o) => o.email.toLowerCase() === email.toLowerCase());
+		const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+		const mine = (o: Order) =>
+			o.email.toLowerCase() === email.toLowerCase() &&
+			// A payment page left unpaid for a day has expired: stop listing it.
+			!(o.status === 'Awaiting payment' && Date.parse(o.placedAt) < dayAgo);
+		const byId = new Map<string, Order>();
+		for (const o of this.list.filter(mine)) byId.set(o.id, o);
+		for (const o of this.remote) byId.set(o.id, o);
+		return [...byId.values()].sort((a, b) => b.placedAt.localeCompare(a.placedAt));
 	}
 }
 

@@ -40,6 +40,11 @@
 
 	const myOrders = $derived(account.user ? orders.forEmail(account.user.email) : []);
 
+	// Opening the Orders tab picks up orders placed since sign-in (or on another device).
+	$effect(() => {
+		if (tab === 'orders' && account.user) account.refreshOrders();
+	});
+
 	const firstName = $derived(account.user?.name.split(' ')[0] ?? '');
 	const memberSince = $derived(
 		account.user
@@ -186,7 +191,7 @@
 												· {o.lines.reduce((n, l) => n + l.qty, 0)} {o.lines.reduce((n, l) => n + l.qty, 0) === 1 ? 'item' : 'items'} · {money(o.total)}
 											</span>
 											<span class="o-thumbs">
-												{#each o.lines.slice(0, 4) as l (l.key)}
+												{#each o.lines.filter((l) => l.image).slice(0, 4) as l (l.key)}
 													<img src={l.image} alt="" width="48" height="60" />
 												{/each}
 											</span>
@@ -195,6 +200,10 @@
 									</li>
 								{/each}
 							</ul>
+						{:else if orders.syncing}
+							<div class="empty">
+								<p>Loading your orders…</p>
+							</div>
 						{:else}
 							<div class="empty">
 								<h2>No orders yet</h2>

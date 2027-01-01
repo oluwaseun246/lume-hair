@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shippingMethods, FREE_SHIPPING_THRESHOLD } from '#lib/pricing.ts';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import PageHero from '#lib/components/PageHero.svelte';
@@ -14,12 +15,12 @@
 		{ title: 'FAQ', text: 'Quick answers to common questions.', href: '/contact#faq' }
 	];
 
-	// Placeholder rates: replace with real shipping options.
-	const shipping = [
-		{ method: 'Standard', time: '3–5 business days', cost: '$12 · Free over $150' },
-		{ method: 'Express', time: '1–2 business days', cost: '$25' },
-		{ method: 'International', time: '7–14 business days', cost: 'From $30' }
-	];
+	// Same rates checkout charges (src/lib/pricing.ts), so this table can't drift.
+	const shipping = Object.values(shippingMethods).map((m) => {
+		const base = m.price(0);
+		const freeOver = m.price(FREE_SHIPPING_THRESHOLD) === 0 && base > 0;
+		return { method: m.label, time: m.time, cost: `$${base}${freeOver ? ` · Free over $${FREE_SHIPPING_THRESHOLD}` : ''}` };
+	});
 
 	const returnSteps = [
 		{ title: 'Start your return', text: 'Message us within 30 days of delivery with your order number.' },

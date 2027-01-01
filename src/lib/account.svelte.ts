@@ -5,11 +5,14 @@
  *   confirmation, password reset and Google sign-in. Sessions persist across visits.
  * - Without it (demo mode): accounts are saved in this browser only and passwords are not checked.
  *
- * The wishlist is kept in this browser either way.
+ * The wishlist is kept in this browser, and also in the customer's account (Supabase user
+ * metadata) when signed in, so it follows them to any device. Order history comes from Stripe
+ * (see orders.svelte.ts and /api/orders).
  */
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { authEnabled, getSupabase } from './supabase.ts';
 import { ui } from './ui.svelte.ts';
+import { orders } from './orders.svelte.ts';
 
 export type User = {
 	name: string;
@@ -109,13 +112,49 @@ class Account {
 		supabase.auth.onAuthStateChange((event, session) => {
 			this.user = session?.user ? toUser(session.user) : null;
 			if (event === 'PASSWORD_RECOVERY') this.recovering = true;
-			if (event === 'SIGNED_OUT') this.recovering = false;
+			if (event === 'SIGNED_OUT') {
+				this.recovering = false;
+				this.#syncedFor = null;
+				orders.sync(null);
+			}
 			this.ready = true;
+			// Supabase warns against awaiting its own calls inside this callback: defer them.
+			const u = session?.user;
+			const token = session?.access_token ?? null;
+			if (u && this.#syncedFor !== u.id && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) {
+				this.#syncedFor = u.id;
+				setTimeout(() => {
+					this.#mergeWishlist(u);
+					orders.sync(token);
+				}, 0);
+			}
 		});
-		supabase.auth.getSession().then(({ data }) => {
-			this.user = data.session?.user ? toUser(data.session.user) : null;
-			this.ready = true;
-		});
+	}
+
+	/** The user whose wishlist and orders were last loaded, so each sign-in syncs once. */
+	#syncedFor: string | null = null;
+
+	/** Combine this browser's wishlist with the one saved in the account, and save the result to both. */
+	async #mergeWishlist(u: SupabaseUser) {
+		const saved: string[] = Array.isArray(u.user_metadata?.wishlist) ? u.user_metadata.wishlist : [];
+		const merged = [...new Set([...saved, ...this.wishlist])];
+		this.wishlist = merged;
+		write(WISHLIST_KEY, merged);
+		if (merged.length !== saved.length) await this.#saveWishlist();
+	}
+
+	async #saveWishlist() {
+		const supabase = getSupabase();
+		if (!supabase || !this.user) return;
+		await supabase.auth.updateUser({ data: { wishlist: this.wishlist } });
+	}
+
+	/** Refresh the signed-in customer's order history (e.g. when opening the Orders tab). */
+	async refreshOrders() {
+		const supabase = getSupabase();
+		if (!supabase) return;
+		const { data } = await supabase.auth.getSession();
+		await orders.sync(data.session?.access_token ?? null);
 	}
 
 	// ---------- Demo mode (no Supabase) ----------
@@ -225,12 +264,16 @@ class Account {
 
 	async signOut() {
 		const supabase = getSupabase();
-		if (supabase) await supabase.auth.signOut();
-		else this.#setDemoUser(null);
+		if (supabase) {
+			await supabase.auth.signOut();
+			// The wishlist is saved in the account; don't leave it on a shared device.
+			this.wishlist = [];
+			write(WISHLIST_KEY, null);
+		} else this.#setDemoUser(null);
 		this.user = null;
 	}
 
-	// ---------- Wishlist (this browser) ----------
+	// ---------- Wishlist ----------
 
 	isSaved(id: string) {
 		return this.wishlist.includes(id);
@@ -239,6 +282,7 @@ class Account {
 	toggleWish(id: string) {
 		this.wishlist = this.isSaved(id) ? this.wishlist.filter((w) => w !== id) : [...this.wishlist, id];
 		write(WISHLIST_KEY, this.wishlist);
+		this.#saveWishlist().catch(() => {});
 	}
 }
 

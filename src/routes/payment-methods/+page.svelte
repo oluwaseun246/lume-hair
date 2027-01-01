@@ -1,19 +1,57 @@
 <script lang="ts">
 	import LegalPage from '#lib/components/LegalPage.svelte';
 
-	// PLACEHOLDER: update once the checkout provider and accepted methods are confirmed.
+	// Matches Stripe Checkout. If you switch payment methods on or off in the Stripe Dashboard
+	// (Settings → Payment methods), update the list below.
 	const sections = [
-		{ id: 'accepted', heading: 'Accepted Payment Methods', paragraphs: ['We accept the following payment methods at checkout:'], list: ['Visa, Mastercard, American Express and Discover', 'Apple Pay and Google Pay', 'PayPal', 'Shop Pay'] },
-		{ id: 'instalments', heading: 'Pay in Instalments', paragraphs: ['Spread the cost of your order with interest-free instalments, available at checkout on eligible orders. Approval is subject to the provider’s terms.'] },
-		{ id: 'security', heading: 'Secure Checkout', paragraphs: ['All payments are processed over an encrypted connection by our payment provider. Lumé Hair never sees or stores your full card details.'] },
-		{ id: 'currency', heading: 'Currency', paragraphs: ['Prices are charged in US dollars. If your card is in another currency, your bank will convert the amount and may charge a small fee.'] },
-		{ id: 'issues', heading: 'Payment Issues', paragraphs: ['If a payment is declined, check your billing details or try another method. Still stuck? Our team is happy to help.'] }
+		{
+			id: 'accepted',
+			heading: 'Accepted Payment Methods',
+			paragraphs: ['You pay on Stripe’s secure payment page, which shows the options available for your device and country, including:'],
+			list: [
+				'Visa, Mastercard, American Express and Discover',
+				'Apple Pay and Google Pay',
+				'Link, Stripe’s one-click checkout',
+				'Pay-later options such as Klarna, where available'
+			]
+		},
+		{
+			id: 'instalments',
+			heading: 'Pay in Instalments',
+			paragraphs: [
+				'Where a pay-later option such as Klarna is offered at checkout, you can spread the cost of your order. Approval and any fees are set by the provider, not by Lumé Hair.'
+			]
+		},
+		{
+			id: 'security',
+			heading: 'Secure Checkout',
+			paragraphs: [
+				'Payments are processed by Stripe, which is certified to the highest level of payment security (PCI DSS Level 1). Your card details go straight to Stripe over an encrypted connection; Lumé Hair never sees or stores your full card number.'
+			]
+		},
+		{
+			id: 'currency',
+			heading: 'Currency',
+			paragraphs: ['Prices are charged in US dollars. If your card is in another currency, your bank converts the amount and may charge a small fee.']
+		},
+		{
+			id: 'receipts',
+			heading: 'Receipts',
+			paragraphs: ['A receipt is emailed to you after payment, and your orders appear on your account page when you sign in with the same email address.']
+		},
+		{
+			id: 'issues',
+			heading: 'Payment Issues',
+			paragraphs: [
+				'If a payment is declined, you are not charged and your cart is kept. Check your card details or try another method. Still stuck? Contact us and include your order number if you have one.'
+			]
+		}
 	];
 </script>
 
 <LegalPage
 	title="Payment Methods"
 	intro="Ways to pay, instalment options and how we keep checkout secure."
-	updated="December 2026"
+	updated="January 2027"
 	{sections}
 />

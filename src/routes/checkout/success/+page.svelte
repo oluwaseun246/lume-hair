@@ -51,7 +51,7 @@
 <Header solid />
 
 <main class="success">
-	{#if !orders.ready || checking}
+	{#if !orders.ready || checking || (!order && orders.syncing)}
 		<section class="missing">
 			<h1>Confirming your payment…</h1>
 			<p>This only takes a moment.</p>

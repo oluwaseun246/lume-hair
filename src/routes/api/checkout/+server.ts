@@ -46,8 +46,11 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		error(400, 'Invalid request.');
 	}
 
-	const { lines, shipping, promo, email, address } = body;
-	if (!Array.isArray(lines) || lines.length === 0 || lines.length > 50) error(400, 'Your cart is empty.');
+	const { lines, shipping, promo, address } = body;
+	// Lower-case so the order history (matched by email) finds it.
+	const email = String(body.email ?? '').trim().toLowerCase();
+	if (!Array.isArray(lines) || lines.length === 0) error(400, 'Your cart is empty.');
+	if (lines.length > 40) error(400, 'Too many different items in one order. Please split it into two orders.');
 	if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error(400, 'Invalid email.');
 	if (!address?.firstName || !address?.address1 || !address?.city || !address?.postalCode)
 		error(400, 'Incomplete shipping address.');
@@ -55,6 +58,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	// Re-price every line from the catalogue.
 	let subtotal = 0;
 	const summary: string[] = [];
+	/** Compact copy of each line for the order history (Stripe metadata: 50 keys, 500 chars each). */
+	const lineMeta: Record<string, string> = {};
 	const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
 	for (const line of lines) {
 		const qty = Number(line.qty);
@@ -66,6 +71,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			.map(([k, v]) => `${k}: ${v}`)
 			.join(' · ');
 		summary.push(`${qty}× ${priced.item.name}${opts ? ` (${opts})` : ''}`);
+		lineMeta[`line_${lineItems.length}`] = JSON.stringify({ id: priced.item.id, o: line.options ?? {}, q: qty, p: priced.price }).slice(0, 500);
 		lineItems.push({
 			quantity: qty,
 			price_data: {
@@ -106,7 +112,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		order_id: orderId,
 		items: summary.join(', ').slice(0, 500),
 		shipping_method: shipping,
-		promo: code && discount ? code : ''
+		promo: code && discount ? code : '',
+		...lineMeta
 	};
 
 	// A one-off coupon carries the promo discount onto Stripe's page.

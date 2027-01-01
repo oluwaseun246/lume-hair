@@ -1,0 +1,21 @@
+/**
+ * Identifies the signed-in customer on the server from the Supabase access token
+ * the browser sends as `Authorization: Bearer <token>`.
+ */
+import { createClient, type User } from '@supabase/supabase-js';
+import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from '$app/env/public';
+
+const supabase =
+	PUBLIC_SUPABASE_URL && PUBLIC_SUPABASE_PUBLISHABLE_KEY
+		? createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+				auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+			})
+		: null;
+
+/** The customer behind the request, or null (no/invalid token, or Supabase not configured). */
+export async function userFromRequest(request: Request): Promise<User | null> {
+	const token = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
+	if (!supabase || !token) return null;
+	const { data, error } = await supabase.auth.getUser(token);
+	return error ? null : data.user;
+}

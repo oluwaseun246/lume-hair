@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import heroBg from '#lib/assets/hero_bg.svg';
+	import heroBg from '#lib/assets/hero_bg.webp';
 	import Button from './Button.svelte';
 	import { account, authEnabled } from '#lib/account.svelte.ts';
 	import { ui } from '#lib/ui.svelte.ts';

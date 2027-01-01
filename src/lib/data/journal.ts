@@ -1,10 +1,10 @@
 /**
  * Journal articles. Placeholder editorial content until a CMS is connected.
  */
-import curlyImg from '#lib/assets/curly_img.svg';
-import shampooImg from '#lib/assets/shampoo_img.svg';
-import laceImg from '#lib/assets/lace_mg.svg';
-import edgeImg from '#lib/assets/edge_img.svg';
+import curlyImg from '#lib/assets/curly_img.webp';
+import shampooImg from '#lib/assets/shampoo_img.webp';
+import laceImg from '#lib/assets/lace_mg.webp';
+import edgeImg from '#lib/assets/edge_img.webp';
 
 export type Article = {
 	slug: string;

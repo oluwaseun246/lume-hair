@@ -1,10 +1,10 @@
 <script lang="ts">
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
-	import arganOilImg from '#lib/assets/argan_oil_img.svg';
-	import shampooImg from '#lib/assets/shampoo_img.svg';
-	import heatGuardImg from '#lib/assets/heat_guard_img.svg';
-	import edgeImg from '#lib/assets/edge_img.svg';
+	import arganOilImg from '#lib/assets/argan_oil_img.webp';
+	import shampooImg from '#lib/assets/shampoo_img.webp';
+	import heatGuardImg from '#lib/assets/heat_guard_img.webp';
+	import edgeImg from '#lib/assets/edge_img.webp';
 
 	const products: Product[] = [
 		{ name: 'Lumé Hair Argan Oil Elixir', price: 28, image: arganOilImg, href: '/shop/argan-oil-elixir' },

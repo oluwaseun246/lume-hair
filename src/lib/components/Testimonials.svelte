@@ -1,11 +1,11 @@
 <script lang="ts">
 	import SectionHeading from './SectionHeading.svelte';
-	import sarahAvatar from '#lib/assets/sarah_avatar.svg';
-	import michelleAvatar from '#lib/assets/michelle_avatar.svg';
-	import danielleAvatar from '#lib/assets/danielle_avatar.svg';
-	import jessicaImg from '#lib/assets/jessica_img.svg';
-	import naomiImg from '#lib/assets/naomi_img.svg';
-	import oliviaImg from '#lib/assets/olivia_img.svg';
+	import sarahAvatar from '#lib/assets/sarah_avatar.webp';
+	import michelleAvatar from '#lib/assets/michelle_avatar.webp';
+	import danielleAvatar from '#lib/assets/danielle_avatar.webp';
+	import jessicaImg from '#lib/assets/jessica_img.webp';
+	import naomiImg from '#lib/assets/naomi_img.webp';
+	import oliviaImg from '#lib/assets/olivia_img.webp';
 
 	type Quote = {
 		kind: 'quote';

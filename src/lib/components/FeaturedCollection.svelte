@@ -1,10 +1,10 @@
 <script lang="ts">
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
-	import brazilianImg from '#lib/assets/brazilian_img.svg';
-	import waterWaveImg from '#lib/assets/wave_mg.svg';
-	import gluelessImg from '#lib/assets/glueless_mg.svg';
-	import gingerImg from '#lib/assets/lace_mg.svg';
+	import brazilianImg from '#lib/assets/brazilian_img.webp';
+	import waterWaveImg from '#lib/assets/wave_mg.webp';
+	import gluelessImg from '#lib/assets/glueless_mg.webp';
+	import gingerImg from '#lib/assets/lace_mg.webp';
 
 	const products: Product[] = [
 		{ name: 'Brazilian Body Wave 24"', price: 189, image: brazilianImg, href: '/shop/brazilian-body-wave' },

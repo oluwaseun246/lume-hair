@@ -1,18 +1,13 @@
 /**
  * Orders placed through checkout, persisted to localStorage.
  *
- * TODO: orders should be created by the payment/commerce backend (Stripe, Shopify…)
- * after a successful payment, and fetched from there.
+ * Payments themselves (and the store's record of every order) live in the Stripe Dashboard.
+ * TODO: save orders to the customer's account so they show on every device.
  */
 import type { CartLine } from './cart.svelte.ts';
 import { shippingMethods, type ShippingMethodId } from './pricing.ts';
 
 export { shippingMethods, promoCodes, type ShippingMethodId } from './pricing.ts';
-
-import { stripeEnabled } from './stripe-client.ts';
-
-/** Without Stripe keys, checkout takes no payment and says so on screen. */
-export const CHECKOUT_TEST_MODE = !stripeEnabled;
 
 export type Address = {
 	firstName: string;

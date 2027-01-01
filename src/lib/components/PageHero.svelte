@@ -4,7 +4,7 @@
 	<PageHero title="Shop All" crumbs={[{ label: 'Home', href: '/' }, { label: 'Shop' }]} />
 -->
 <script lang="ts">
-	import heroBg from '#lib/assets/hero_bg.svg';
+	import heroBg from '#lib/assets/hero_bg.webp';
 
 	type Crumb = { label: string; href?: string };
 	type Props = {

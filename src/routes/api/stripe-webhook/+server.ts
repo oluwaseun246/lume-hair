@@ -1,6 +1,7 @@
 /**
- * POST /api/stripe-webhook: Stripe calls this when a payment's status changes.
- * This is the reliable place to fulfil orders (the shopper may close the tab before returning).
+ * POST /api/stripe-webhook (optional): Stripe calls this when a checkout is paid.
+ * Not needed to take payments: paid orders already show in the Stripe Dashboard.
+ * It's the place to add automation later (save orders to a database, email the studio…).
  */
 import { error, text } from '@sveltejs/kit';
 import { stripe } from '#lib/server/stripe.ts';
@@ -23,15 +24,19 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	switch (event.type) {
-		case 'payment_intent.succeeded': {
-			const intent = event.data.object;
-			// TODO: save the order to a database, email the confirmation, notify the studio.
-			console.info(`[stripe] paid ${intent.metadata.order_id}: $${(intent.amount / 100).toFixed(2)} — ${intent.metadata.items}`);
+		case 'checkout.session.completed':
+		case 'checkout.session.async_payment_succeeded': {
+			const session = event.data.object;
+			if (session.payment_status !== 'paid') break;
+			// TODO: save the order to a database, notify the studio.
+			console.info(
+				`[stripe] paid ${session.metadata?.order_id}: $${((session.amount_total ?? 0) / 100).toFixed(2)} — ${session.metadata?.items}`
+			);
 			break;
 		}
-		case 'payment_intent.payment_failed': {
-			const intent = event.data.object;
-			console.warn(`[stripe] payment failed for ${intent.metadata.order_id}: ${intent.last_payment_error?.message ?? 'unknown'}`);
+		case 'checkout.session.async_payment_failed': {
+			const session = event.data.object;
+			console.warn(`[stripe] payment failed for ${session.metadata?.order_id}`);
 			break;
 		}
 	}

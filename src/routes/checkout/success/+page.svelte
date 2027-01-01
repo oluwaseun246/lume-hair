@@ -4,26 +4,42 @@
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import Button from '#lib/components/Button.svelte';
-	import { orders, shippingMethods, deliveryWindow, CHECKOUT_TEST_MODE } from '#lib/orders.svelte.ts';
+	import { orders, shippingMethods, deliveryWindow } from '#lib/orders.svelte.ts';
 	import { account } from '#lib/account.svelte.ts';
 	import { money } from '#lib/components/cart/format.ts';
 	import { cart } from '#lib/cart.svelte.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	const order = $derived(orders.find(page.url.searchParams.get('order') ?? ''));
 	const placed = $derived(order ? new Date(order.placedAt) : null);
 
-	// Returning from a Stripe redirect (bank authentication, wallets…): Stripe adds redirect_status.
-	const redirectStatus = $derived(page.url.searchParams.get('redirect_status'));
-	const failed = $derived(redirectStatus === 'failed');
+	// Back from Stripe's payment page: ask the server whether the payment went through.
+	const sessionId = $derived(page.url.searchParams.get('session_id'));
+	let checking = $state(false);
+	let failed = $state(false);
+	let checkedFor = '';
 
 	$effect(() => {
-		if (!order || !redirectStatus || !cart.ready) return;
-		if (redirectStatus === 'succeeded' || redirectStatus === 'processing') {
-			orders.markPaid(order.id, page.url.searchParams.get('payment_intent') ?? undefined);
-			cart.clear();
-		} else if (redirectStatus === 'failed') {
-			orders.remove(order.id);
-		}
+		if (!sessionId || !order || !cart.ready || checkedFor === sessionId) return;
+		checkedFor = sessionId;
+		const id = order.id;
+		checking = true;
+		fetch(`/api/checkout/session?id=${encodeURIComponent(sessionId)}`)
+			.then((r) => (r.ok ? r.json() : null))
+			.then((s: { paid: boolean; status: string; paymentIntent: string | null } | null) => {
+				if (s?.paid) {
+					orders.markPaid(id, s.paymentIntent ?? undefined);
+					cart.clear();
+				} else if (s?.status === 'expired') {
+					orders.remove(id);
+					failed = true;
+				}
+				// Still open or unknown: leave it as "Awaiting payment".
+			})
+			.catch(() => {})
+			.finally(() => (checking = false));
 	});
 </script>
 
@@ -35,8 +51,11 @@
 <Header solid />
 
 <main class="success">
-	{#if !orders.ready}
-		<div class="placeholder" aria-hidden="true"></div>
+	{#if !orders.ready || checking}
+		<section class="missing">
+			<h1>Confirming your payment…</h1>
+			<p>This only takes a moment.</p>
+		</section>
 	{:else if failed}
 		<section class="missing">
 			<h1>Payment didn't go through</h1>
@@ -70,7 +89,7 @@
 					<strong>{order.email}</strong>.
 				</p>
 			{/if}
-			{#if CHECKOUT_TEST_MODE}
+			{#if !data.stripeMode}
 				<p class="test-note">Test mode: no payment was taken.</p>
 			{/if}
 		</section>
@@ -155,9 +174,6 @@
 		padding: calc(68px + clamp(40px, 5vw, 72px)) var(--section-x) var(--section-y);
 	}
 
-	.placeholder {
-		min-height: 60vh;
-	}
 
 	.missing,
 	.head {

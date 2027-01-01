@@ -5,5 +5,5 @@ Disallow: /account
 Disallow: /cart
 Disallow: /api/
 
-# Add once the live domain is known:
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml
+# Update when the site moves to its own domain.
+Sitemap: https://lume-hair-beauty.netlify.app/sitemap.xml

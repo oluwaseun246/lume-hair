@@ -2,18 +2,18 @@
  * Shop catalogue. Placeholder data until a real product source (CMS / Shopify) is wired up.
  * Images reuse the home-page assets.
  */
-import brazilianImg from '#lib/assets/brazilian_img.svg';
-import waterWaveImg from '#lib/assets/wave_mg.svg';
-import gluelessImg from '#lib/assets/glueless_mg.svg';
-import gingerImg from '#lib/assets/lace_mg.svg';
-import straightImg from '#lib/assets/staright_img.svg';
-import weaveImg from '#lib/assets/weave_img.svg';
-import kinkyImg from '#lib/assets/kink_img.svg';
-import curlyImg from '#lib/assets/curly_img.svg';
-import arganOilImg from '#lib/assets/argan_oil_img.svg';
-import shampooImg from '#lib/assets/shampoo_img.svg';
-import heatGuardImg from '#lib/assets/heat_guard_img.svg';
-import edgeImg from '#lib/assets/edge_img.svg';
+import brazilianImg from '#lib/assets/brazilian_img.webp';
+import waterWaveImg from '#lib/assets/wave_mg.webp';
+import gluelessImg from '#lib/assets/glueless_mg.webp';
+import gingerImg from '#lib/assets/lace_mg.webp';
+import straightImg from '#lib/assets/staright_img.webp';
+import weaveImg from '#lib/assets/weave_img.webp';
+import kinkyImg from '#lib/assets/kink_img.webp';
+import curlyImg from '#lib/assets/curly_img.webp';
+import arganOilImg from '#lib/assets/argan_oil_img.webp';
+import shampooImg from '#lib/assets/shampoo_img.webp';
+import heatGuardImg from '#lib/assets/heat_guard_img.webp';
+import edgeImg from '#lib/assets/edge_img.webp';
 
 export const categories = [
 	{ id: 'wigs', label: 'Wigs' },

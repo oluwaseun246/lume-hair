@@ -5,7 +5,7 @@
 	import SectionHeading from '#lib/components/SectionHeading.svelte';
 	import CollectionCard from '#lib/components/CollectionCard.svelte';
 	import ImageBanner from '#lib/components/ImageBanner.svelte';
-	import naturalBeautyBg from '#lib/assets/natural_beauty_bg.svg';
+	import naturalBeautyBg from '#lib/assets/natural_beauty_bg.webp';
 	import { catalog, collections } from '#lib/data/catalog.ts';
 
 	const countFor = (id: string) => catalog.filter((p) => p.texture === id).length;

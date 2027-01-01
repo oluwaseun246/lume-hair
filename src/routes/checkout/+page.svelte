@@ -1,12 +1,13 @@
 <!--
 	Checkout: contact, shipping address, delivery, payment + order summary.
 
-	With Stripe keys: the Payment Element collects payment; on submit the server
-	(/api/checkout) re-prices the cart and creates a PaymentIntent, then Stripe confirms it.
-	Without keys (CHECKOUT_TEST_MODE): no payment is taken; the order is saved on this device.
+	With STRIPE_SECRET_KEY set: on submit the server (/api/checkout) re-prices the cart and creates a
+	Stripe Checkout Session, and the shopper pays on Stripe's hosted page, then returns to
+	/checkout/success. Without it (test mode): no payment is taken; the order is saved on this device.
 -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import logo from '#lib/assets/Logo.svg';
 	import { cart } from '#lib/cart.svelte.ts';
 	import { account } from '#lib/account.svelte.ts';
@@ -15,15 +16,16 @@
 		orders,
 		shippingMethods,
 		deliveryWindow,
-		CHECKOUT_TEST_MODE,
 		type Address,
 		type ShippingMethodId
 	} from '#lib/orders.svelte.ts';
 	import { money } from '#lib/components/cart/format.ts';
 	import { submitForm } from '#lib/forms.ts';
 	import { methodsFor, discountFor, promoCodes, DOMESTIC_COUNTRY } from '#lib/pricing.ts';
-	import { getStripe, stripeEnabled, stripeTestKeys, appearance, fonts } from '#lib/stripe-client.ts';
-	import type { Stripe, StripeElements } from '@stripe/stripe-js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const stripeEnabled = $derived(data.stripeMode !== null);
 
 	const countries = ['United States', 'Canada', 'United Kingdom', 'Nigeria', 'Ghana', 'South Africa', 'Other'];
 
@@ -112,34 +114,18 @@
 		return Object.keys(e).length === 0;
 	}
 
-	// ---------- Stripe Payment Element ----------
+	// ---------- Back from Stripe without paying ----------
 
-	let stripe: Stripe | null = null;
-	let elements = $state<StripeElements | null>(null);
-	let paymentReady = $state(false);
-	let paymentError = $state('');
-	const totalCents = $derived(Math.round(total * 100));
-
-	/** Mounts Stripe's Payment Element into the payment step (deferred-intent flow). */
-	function stripePayment(node: HTMLElement) {
-		let cancelled = false;
-		getStripe().then((s) => {
-			if (cancelled || !s) return;
-			stripe = s;
-			elements = s.elements({ mode: 'payment', amount: totalCents, currency: 'usd', appearance, fonts });
-			const el = elements.create('payment', { layout: 'tabs' });
-			el.on('ready', () => (paymentReady = true));
-			el.mount(node);
-		});
-		return () => {
-			cancelled = true;
-			elements?.getElement('payment')?.destroy();
-		};
-	}
-
-	// Keep the amount shown in Apple Pay / Google Pay sheets in step with the total.
+	let canceledNotice = $state(false);
 	$effect(() => {
-		elements?.update({ amount: totalCents });
+		const canceled = page.url.searchParams.get('canceled');
+		if (!canceled || !orders.ready) return;
+		const order = orders.find(canceled);
+		if (order?.status === 'Awaiting payment') orders.remove(canceled);
+		canceledNotice = true;
+		const clean = new URL(page.url.href);
+		clean.searchParams.delete('canceled');
+		goto(clean.pathname + clean.search, { replace: true, reset: false });
 	});
 
 	// ---------- Submit ----------
@@ -165,9 +151,12 @@
 		return goto(`/checkout/success?order=${orderId}`);
 	}
 
+	let paymentError = $state('');
+
 	async function placeOrder(e: SubmitEvent) {
 		e.preventDefault();
 		paymentError = '';
+		canceledNotice = false;
 		if (!validate()) {
 			document.getElementById(`co-${Object.keys(errors)[0]}`)?.focus();
 			return;
@@ -183,13 +172,7 @@
 				return;
 			}
 
-			if (!stripe || !elements) throw new Error('Payment form is still loading. Please try again.');
-
-			// 1. Let Stripe validate the payment details.
-			const { error: submitError } = await elements.submit();
-			if (submitError) throw new Error(submitError.message);
-
-			// 2. Server re-prices the cart and creates the PaymentIntent.
+			// Server re-prices the cart and creates Stripe's payment page.
 			const res = await fetch('/api/checkout', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -202,32 +185,14 @@
 				})
 			});
 			const data = await res.json().catch(() => ({}));
-			if (!res.ok) throw new Error(data.message ?? 'Could not start payment. Please try again.');
+			if (!res.ok || !data.url) throw new Error(data.message ?? 'Could not start payment. Please try again.');
 
-			// Save the order locally first, so the success page can show it after any redirect.
-			const order = orders.place(
-				{ ...orderPayload(), ...data.totals, payment: 'stripe' },
-				{ id: data.orderId, status: 'Awaiting payment' }
-			);
-
-			// 3. Confirm. Cards finish here; some methods (bank redirects, 3-D Secure) return via return_url.
-			const { error: confirmError, paymentIntent } = await stripe.confirmPayment({
-				elements,
-				clientSecret: data.clientSecret,
-				confirmParams: {
-					return_url: `${location.origin}/checkout/success?order=${order.id}`,
-					receipt_email: email.trim()
-				},
-				redirect: 'if_required'
-			});
-			if (confirmError) {
-				orders.remove(order.id);
-				throw new Error(confirmError.message);
-			}
-			if (paymentIntent?.status === 'succeeded' || paymentIntent?.status === 'processing') {
-				orders.markPaid(order.id, paymentIntent.id);
-			}
-			await finish(order.id);
+			// Save the order on this device so the confirmation page can show it when Stripe sends them back.
+			orders.place({ ...orderPayload(), ...data.totals, payment: 'stripe' }, { id: data.orderId, status: 'Awaiting payment' });
+			if (newsletter) submitForm('checkout-newsletter', { email: email.trim().toLowerCase() }).catch(() => {});
+			window.location.assign(data.url);
+			// Keep the button busy while the browser leaves for Stripe.
+			await new Promise(() => {});
 		} catch (err) {
 			paymentError = err instanceof Error ? err.message : 'Payment failed. Please try again.';
 		} finally {
@@ -250,10 +215,10 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-{#if CHECKOUT_TEST_MODE}
+{#if !stripeEnabled}
 	<p class="test-banner" role="note">Test mode: no payment is taken and no real order is created.</p>
-{:else if stripeTestKeys}
-	<p class="test-banner" role="note">Stripe test mode: pay with card 4242 4242 4242 4242, any future date and any CVC.</p>
+{:else if data.stripeMode === 'test'}
+	<p class="test-banner" role="note">Stripe test mode: on the payment page use card 4242 4242 4242 4242, any future date and any CVC.</p>
 {/if}
 
 <header class="co-header">
@@ -377,11 +342,18 @@
 					<legend><span class="num">4</span>Payment</legend>
 					<p class="step-note">All transactions are secure and encrypted.</p>
 					{#if stripeEnabled}
-						<div class="stripe-wrap" class:loading={!paymentReady}>
-							{#if !paymentReady}<p class="loading-text">Loading secure payment form…</p>{/if}
-							<div {@attach stripePayment}></div>
+						<div class="stripe-handoff">
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" />
+							</svg>
+							<div>
+								<p class="handoff-title">Pay securely with Stripe</p>
+								<p>After you continue, you'll pay on Stripe's secure page by card, Apple Pay or Google Pay, then come straight back here.</p>
+								<span class="cards" aria-label="Visa, Mastercard, American Express, Apple Pay, Google Pay">
+									<span>VISA</span><span>MC</span><span>AMEX</span><span>Apple Pay</span><span>G Pay</span>
+								</span>
+							</div>
 						</div>
-						<p class="powered">Payments processed securely by Stripe.</p>
 					{:else}
 						<div class="options">
 							<label class="option" class:selected={payment === 'card'}>
@@ -402,15 +374,18 @@
 					{/if}
 				</fieldset>
 
+				{#if canceledNotice}
+					<p class="pay-notice" role="status">Payment was cancelled, so you haven't been charged. Your cart is saved: continue when you're ready.</p>
+				{/if}
 				{#if paymentError}
 					<p class="pay-error" role="alert">{paymentError}</p>
 				{/if}
 
-				<button class="place" type="submit" disabled={placing || (stripeEnabled && !paymentReady)} aria-busy={placing}>
+				<button class="place" type="submit" disabled={placing} aria-busy={placing}>
 					{#if placing}
-						<span class="spinner" aria-hidden="true"></span> {stripeEnabled ? 'Processing payment…' : 'Placing order…'}
+						<span class="spinner" aria-hidden="true"></span> {stripeEnabled ? 'Opening secure payment…' : 'Placing order…'}
 					{:else}
-						{stripeEnabled ? 'Pay' : 'Place order'} · {money(total)}
+						{stripeEnabled ? 'Continue to payment' : 'Place order'} · {money(total)}
 					{/if}
 				</button>
 				<p class="terms">
@@ -802,27 +777,50 @@
 		margin: 0;
 	}
 
-	.stripe-wrap {
-		position: relative;
-		min-height: 120px;
-	}
-
-	.loading-text {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-		margin: 0;
+	.stripe-handoff {
+		display: flex;
+		gap: 14px;
+		padding: 18px;
+		border: 1px solid #dcd8d3;
 		border-radius: 12px;
 		background: #f7f5f2;
 		font-size: 15px;
+		line-height: 1.5;
 		color: var(--text-muted);
 	}
 
-	.powered {
-		margin: 12px 0 0;
-		font-size: 13px;
-		color: var(--text-muted);
+	.stripe-handoff > svg {
+		flex: none;
+		margin-top: 2px;
+		color: var(--text-dark);
+	}
+
+	.stripe-handoff p {
+		margin: 0;
+	}
+
+	.stripe-handoff .handoff-title {
+		margin-bottom: 4px;
+		font-weight: 500;
+		color: var(--text-dark);
+	}
+
+	.stripe-handoff .cards {
+		flex-wrap: wrap;
+		margin-top: 12px;
+	}
+
+	.stripe-handoff .cards span {
+		background: var(--white);
+	}
+
+	.pay-notice {
+		margin: 28px 0 0;
+		padding: 12px 16px;
+		border-radius: 10px;
+		background: #f3f1ee;
+		font-size: 15px;
+		color: var(--text-dark);
 	}
 
 	.pay-error {

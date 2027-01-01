@@ -1,5 +1,5 @@
 <script lang="ts">
-	import heroBg from '#lib/assets/hero_bg.svg';
+	import heroBg from '#lib/assets/hero_bg.webp';
 	import Button from './Button.svelte';
 
 	const socials = [

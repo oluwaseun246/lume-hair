@@ -3,11 +3,11 @@
 	import { submitForm } from '#lib/forms.ts';
 
 	const menu = [
+		{ label: 'Shop', href: '/shop' },
 		{ label: 'About', href: '/about' },
 		{ label: 'Contact', href: '/contact' },
 		{ label: 'Journal', href: '/journal' },
-		{ label: 'Support', href: '/support' },
-		{ label: '404', href: '/404' }
+		{ label: 'Support', href: '/support' }
 	];
 
 	const socials = [
@@ -108,7 +108,7 @@
 		{#each legal as link (link.label)}
 			<a href={link.href}>{link.label}</a>
 		{/each}
-		<p>© {year} MJ Hair Place™ All Rights Reserved.</p>
+		<p>© {year} Lumé Hair. All rights reserved.</p>
 	</div>
 
 	<div class="brand">

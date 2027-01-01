@@ -6,9 +6,9 @@
 	import AboutSection from '#lib/components/AboutSection.svelte';
 	import Testimonials from '#lib/components/Testimonials.svelte';
 	import ImageBanner from '#lib/components/ImageBanner.svelte';
-	import naturalBeautyBg from '#lib/assets/natural_beauty_bg.svg';
-	import premiumWigBg from '#lib/assets/premium_wig_bg.svg';
-	import gluelessImg from '#lib/assets/glueless_mg.svg';
+	import naturalBeautyBg from '#lib/assets/natural_beauty_bg.webp';
+	import premiumWigBg from '#lib/assets/premium_wig_bg.webp';
+	import gluelessImg from '#lib/assets/glueless_mg.webp';
 
 	// Placeholder copy: replace with the brand's own story and process.
 	const values = [

@@ -8,8 +8,8 @@
 	import HairCareSection from '#lib/components/HairCareSection.svelte';
 	import Testimonials from '#lib/components/Testimonials.svelte';
 	import Footer from '#lib/components/Footer.svelte';
-	import premiumWigBg from '#lib/assets/premium_wig_bg.svg';
-	import naturalBeautyBg from '#lib/assets/natural_beauty_bg.svg';
+	import premiumWigBg from '#lib/assets/premium_wig_bg.webp';
+	import naturalBeautyBg from '#lib/assets/natural_beauty_bg.webp';
 </script>
 
 <svelte:head>

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import ProductGridSection from './ProductGridSection.svelte';
 	import type { Product } from './ProductCard.svelte';
-	import straightImg from '#lib/assets/staright_img.svg';
-	import weaveImg from '#lib/assets/weave_img.svg';
-	import kinkyImg from '#lib/assets/kink_img.svg';
-	import curlyImg from '#lib/assets/curly_img.svg';
+	import straightImg from '#lib/assets/staright_img.webp';
+	import weaveImg from '#lib/assets/weave_img.webp';
+	import kinkyImg from '#lib/assets/kink_img.webp';
+	import curlyImg from '#lib/assets/curly_img.webp';
 
 	const collections: Product[] = [
 		{ name: 'Straight Hair', image: straightImg, href: '/collections/straight' },

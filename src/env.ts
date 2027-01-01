@@ -15,20 +15,13 @@ export const variables = defineEnvVars({
 			'Supabase publishable key (sb_publishable_…) or legacy anon key from Project Settings → API Keys. Safe to expose in the browser.',
 		schema: (value) => value?.trim() || undefined
 	},
-	PUBLIC_STRIPE_PUBLISHABLE_KEY: {
-		public: true,
-		static: true,
-		description:
-			'Stripe publishable key (pk_test_… or pk_live_…) from Stripe Dashboard → Developers → API keys. Leave empty to run checkout in test mode without Stripe.',
-		schema: (value) => value?.trim() || undefined
-	},
 	STRIPE_SECRET_KEY: {
-		description: 'Stripe secret key (sk_test_… or sk_live_…). Server only; never expose it.',
+		description: 'Stripe secret key (sk_test_… or sk_live_…) from Stripe Dashboard → Developers → API keys. The only key needed to take payments. Server only; never expose it. Leave empty to run checkout in test mode.',
 		schema: (value) => value?.trim() || undefined
 	},
 	STRIPE_WEBHOOK_SECRET: {
 		description:
-			'Signing secret (whsec_…) of the Stripe webhook pointing at /api/stripe-webhook. Server only.',
+			'Optional. Signing secret (whsec_…) of a Stripe webhook pointing at /api/stripe-webhook. Server only.',
 		schema: (value) => value?.trim() || undefined
 	}
 });

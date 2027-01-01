@@ -1,10 +1,12 @@
 /**
- * POST /api/checkout → creates a Stripe PaymentIntent for the cart.
- * Prices are recomputed here from the catalogue (src/lib/pricing.ts); the browser's numbers are ignored.
+ * POST /api/checkout → creates a Stripe Checkout Session (Stripe's hosted payment page) for the cart
+ * and returns its URL. Prices are recomputed here from the catalogue (src/lib/pricing.ts); the
+ * browser's numbers are ignored.
  */
 import { json, error } from '@sveltejs/kit';
 import { stripe } from '#lib/server/stripe.ts';
 import { unitPrice, shippingMethods, methodsFor, discountFor, type ShippingMethodId } from '#lib/pricing.ts';
+import type Stripe from 'stripe';
 import type { RequestHandler } from './$types';
 
 type Body = {
@@ -34,7 +36,7 @@ const countryCodes: Record<string, string> = {
 	'South Africa': 'ZA'
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
 	if (!stripe) error(503, 'Payments are not configured.');
 
 	let body: Body;
@@ -53,14 +55,29 @@ export const POST: RequestHandler = async ({ request }) => {
 	// Re-price every line from the catalogue.
 	let subtotal = 0;
 	const summary: string[] = [];
+	const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
 	for (const line of lines) {
 		const qty = Number(line.qty);
 		if (!Number.isInteger(qty) || qty < 1 || qty > 10) error(400, 'Invalid quantity.');
 		const priced = unitPrice(String(line.id), line.options ?? {});
 		if (!priced) error(400, 'An item in your cart is no longer available. Please refresh your cart.');
 		subtotal += priced.price * qty;
-		const opts = Object.values(line.options ?? {}).join(' ');
+		const opts = Object.entries(line.options ?? {})
+			.map(([k, v]) => `${k}: ${v}`)
+			.join(' · ');
 		summary.push(`${qty}× ${priced.item.name}${opts ? ` (${opts})` : ''}`);
+		lineItems.push({
+			quantity: qty,
+			price_data: {
+				currency: 'usd',
+				unit_amount: Math.round(priced.price * 100),
+				product_data: {
+					// The chosen length is in the description, so drop the length in the catalogue name.
+					name: line.options?.Length ? priced.item.name.replace(/\s*\d+"$/, '') : priced.item.name,
+					...(opts ? { description: opts } : {})
+				}
+			}
+		});
 	}
 
 	if (!methodsFor(address.country).includes(shipping)) error(400, 'That delivery method is not available.');
@@ -72,35 +89,70 @@ export const POST: RequestHandler = async ({ request }) => {
 	const orderId = `LH-${Math.floor(10000 + Math.random() * 90000)}`;
 	const country = countryCodes[address.country];
 
-	const intent = await stripe.paymentIntents.create({
-		amount: Math.round(total * 100),
-		currency: 'usd',
-		automatic_payment_methods: { enabled: true },
-		receipt_email: email,
-		description: `Lumé Hair order ${orderId}`,
-		shipping: {
-			name: `${address.firstName} ${address.lastName}`.trim(),
-			phone: address.phone || undefined,
-			address: {
-				line1: address.address1,
-				line2: address.address2 || undefined,
-				city: address.city,
-				state: address.region || undefined,
-				postal_code: address.postalCode,
-				country
-			}
-		},
-		// Metadata values are capped at 500 characters.
-		metadata: {
-			order_id: orderId,
-			items: summary.join(', ').slice(0, 500),
-			shipping_method: shipping,
-			promo: code && discount ? code : ''
+	const shippingDetails = {
+		name: `${address.firstName} ${address.lastName}`.trim(),
+		phone: address.phone || undefined,
+		address: {
+			line1: address.address1,
+			line2: address.address2 || undefined,
+			city: address.city,
+			state: address.region || undefined,
+			postal_code: address.postalCode,
+			country
 		}
+	};
+	// Metadata values are capped at 500 characters.
+	const metadata = {
+		order_id: orderId,
+		items: summary.join(', ').slice(0, 500),
+		shipping_method: shipping,
+		promo: code && discount ? code : ''
+	};
+
+	// A one-off coupon carries the promo discount onto Stripe's page.
+	const discounts = discount
+		? [
+				{
+					coupon: (
+						await stripe.coupons.create({
+							amount_off: Math.round(discount * 100),
+							currency: 'usd',
+							duration: 'once',
+							max_redemptions: 1,
+							name: code ?? 'Discount'
+						})
+					).id
+				}
+			]
+		: undefined;
+
+	const session = await stripe.checkout.sessions.create({
+		mode: 'payment',
+		line_items: lineItems,
+		customer_email: email,
+		discounts,
+		shipping_options: [
+			{
+				shipping_rate_data: {
+					type: 'fixed_amount',
+					display_name: shippingMethods[shipping].label,
+					fixed_amount: { amount: Math.round(shippingCost * 100), currency: 'usd' }
+				}
+			}
+		],
+		payment_intent_data: {
+			description: `Lumé Hair order ${orderId}`,
+			receipt_email: email,
+			shipping: shippingDetails,
+			metadata
+		},
+		metadata,
+		success_url: `${url.origin}/checkout/success?order=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
+		cancel_url: `${url.origin}/checkout?canceled=${orderId}`
 	});
 
 	return json({
-		clientSecret: intent.client_secret,
+		url: session.url,
 		orderId,
 		totals: { subtotal, discount, shippingCost, total }
 	});

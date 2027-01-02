@@ -134,7 +134,7 @@
 		const e: Record<string, string> = {};
 		if (!p.name.trim()) e.name = 'Give the product a name.';
 		if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id)) e.id = 'Use lowercase letters, numbers and dashes, e.g. silk-straight-wig.';
-		if (!(p.price >= 0)) e.price = 'Enter a price.';
+		if (!(p.price > 0)) e.price = 'Enter a price above $0.';
 		if (p.compareAt != null && p.compareAt !== 0 && p.compareAt <= p.price) e.compareAt = 'The original price should be higher than the price.';
 		if (!p.images.length) e.images = 'Add at least one photo.';
 		groups.forEach((g, i) => {
